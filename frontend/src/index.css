@@ -1,0 +1,43 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    @apply bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-150;
+  }
+}
+
+.prose-knowledge pre {
+  @apply bg-slate-900 text-slate-100 rounded-lg p-3.5 overflow-x-auto text-xs font-mono my-2;
+}
+
+.prose-knowledge code {
+  @apply font-mono text-xs bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded;
+}
+
+.prose-knowledge pre code {
+  @apply bg-transparent p-0;
+}
+
+.prose-knowledge ul {
+  @apply list-disc pl-5 space-y-1 my-2;
+}
+
+.prose-knowledge ol {
+  @apply list-decimal pl-5 space-y-1 my-2;
+}
+
+.prose-knowledge h1,
+.prose-knowledge h2,
+.prose-knowledge h3 {
+  @apply font-semibold text-slate-900 dark:text-slate-100 mt-3 mb-1.5;
+}
+
+.prose-knowledge p {
+  @apply leading-relaxed my-1.5;
+}
