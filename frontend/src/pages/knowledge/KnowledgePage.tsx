@@ -8,6 +8,7 @@ import {
   Folder,
   GitCompare,
   Network,
+  RefreshCw,
   Search,
   Sparkles,
   Tag,
@@ -45,6 +46,7 @@ export function KnowledgePage() {
   const [search, setSearch] = useState('');
   const [collectionFilter, setCollectionFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
+  const [sortBy, setSortBy] = useState<'newest' | 'oldest' | 'title' | 'size' | 'pages'>('newest');
 
   // Upload metadata
   const [collection, setCollection] = useState('General');
@@ -53,6 +55,11 @@ export function KnowledgePage() {
 
   // Modals
   const [previewDocId, setPreviewDocId] = useState<string | null>(null);
+  const [modalTab, setModalTab] = useState<'summaries' | 'coverage' | 'extracted' | 'highlights' | 'marks_qa'>('summaries');
+  const [qaQuestion, setQaQuestion] = useState('');
+  const [qaMarks, setQaMarks] = useState<number>(5);
+  const [qaAnswer, setQaAnswer] = useState<string | null>(null);
+  const [qaLoading, setQaLoading] = useState(false);
   const [activeSummaryMode, setActiveSummaryMode] = useState<SummaryMode>('detailed');
   const [summaryFormat, setSummaryFormat] = useState<SummaryFormat>('detailed_notes');
   const [summaryDetail, setSummaryDetail] = useState<SummaryDetailLevel>('detailed');
@@ -131,12 +138,30 @@ export function KnowledgePage() {
 
   const uploadMutation = useMutation({
     mutationFn: (files: File[]) =>
-      documentsApi.upload(files, { collection, folder, tags: tagsInput }),
-    onSuccess: (uploaded) => {
+      documentsApi.uploadWithWarnings(files, { collection, folder, tags: tagsInput }),
+    onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: ['documents'] });
       queryClient.invalidateQueries({ queryKey: ['analytics'] });
-      toast(`Uploaded and processed ${uploaded.length} document(s)`, 'success');
+      toast(`Uploaded and processed ${res.documents.length} document(s)`, 'success');
+      if (res.warnings.length > 0) {
+        toast(res.warnings[0], 'info');
+      }
       setTagsInput('');
+    },
+    onError: (err: Error) => toast(err.message, 'error'),
+  });
+
+  const retryMutation = useMutation({
+    mutationFn: (id: string) => documentsApi.retry(id),
+    onSuccess: (doc) => {
+      queryClient.invalidateQueries({ queryKey: ['documents'] });
+      queryClient.invalidateQueries({ queryKey: ['document', doc.id] });
+      toast(
+        doc.status === 'Completed'
+          ? `Reprocessed "${doc.title}" (${doc.processedPages ?? doc.pageCount}/${doc.pageCount} pages)`
+          : doc.errorMessage || 'Reprocessing failed',
+        doc.status === 'Completed' ? 'success' : 'error'
+      );
     },
     onError: (err: Error) => toast(err.message, 'error'),
   });
@@ -227,7 +252,7 @@ export function KnowledgePage() {
   }, [documents]);
 
   const filtered = useMemo(() => {
-    return documents.filter((d) => {
+    const list = documents.filter((d) => {
       if (collectionFilter !== 'All' && d.collection !== collectionFilter) return false;
       if (statusFilter !== 'All' && d.status !== statusFilter) return false;
       if (search.trim()) {
@@ -240,7 +265,14 @@ export function KnowledgePage() {
       }
       return true;
     });
-  }, [documents, collectionFilter, statusFilter, search]);
+    return [...list].sort((a, b) => {
+      if (sortBy === 'oldest') return a.createdAt.localeCompare(b.createdAt);
+      if (sortBy === 'title') return a.title.localeCompare(b.title);
+      if (sortBy === 'size') return b.sizeBytes - a.sizeBytes;
+      if (sortBy === 'pages') return b.pageCount - a.pageCount;
+      return b.createdAt.localeCompare(a.createdAt);
+    });
+  }, [documents, collectionFilter, statusFilter, search, sortBy]);
 
   const handleFiles = (files: FileList | null) => {
     if (!files || files.length === 0) return;
@@ -378,6 +410,20 @@ export function KnowledgePage() {
             </option>
           ))}
         </select>
+        <select
+          value={sortBy}
+          onChange={(e) =>
+            setSortBy(e.target.value as 'newest' | 'oldest' | 'title' | 'size' | 'pages')
+          }
+          className="h-9 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm"
+          aria-label="Sort documents"
+        >
+          <option value="newest">Sort: Newest</option>
+          <option value="oldest">Sort: Oldest</option>
+          <option value="title">Sort: Title A–Z</option>
+          <option value="size">Sort: Size</option>
+          <option value="pages">Sort: Pages</option>
+        </select>
       </div>
 
       {/* Document List */}
@@ -446,7 +492,14 @@ export function KnowledgePage() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
-                <Button size="sm" variant="outline" onClick={() => setPreviewDocId(doc.id)}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    setPreviewDocId(doc.id);
+                    setModalTab('extracted');
+                  }}
+                >
                   <Eye className="h-3.5 w-3.5" />
                   Preview
                 </Button>
@@ -459,6 +512,7 @@ export function KnowledgePage() {
                   }
                   onClick={() => {
                     setPreviewDocId(doc.id);
+                    setModalTab('summaries');
                     setEditingSummary(false);
                     if (!doc.summaries?.[activeSummaryMode]) {
                       summarizeMutation.mutate({ docId: doc.id, mode: activeSummaryMode });
@@ -468,6 +522,17 @@ export function KnowledgePage() {
                   <Sparkles className="h-3.5 w-3.5" />
                   Summaries
                 </Button>
+                {doc.status === 'Failed' && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    isLoading={retryMutation.isPending && retryMutation.variables === doc.id}
+                    onClick={() => retryMutation.mutate(doc.id)}
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" />
+                    Retry
+                  </Button>
+                )}
                 <Button
                   size="sm"
                   variant="outline"
@@ -520,23 +585,250 @@ export function KnowledgePage() {
         onClose={() => {
           setPreviewDocId(null);
           setEditingSummary(false);
+          setQaAnswer(null);
         }}
         title={previewData?.document.title || 'Document Preview & Summaries'}
-        maxWidth="max-w-3xl"
+        maxWidth="max-w-5xl"
       >
         {previewLoading ? (
           <Skeleton className="h-64" />
         ) : previewData ? (
           <div className="space-y-4">
-            <div className="flex flex-wrap gap-2 text-xs">
-              <Badge variant="brand">{previewData.document.extension.toUpperCase()}</Badge>
-              <Badge>{previewData.document.wordCount} words</Badge>
-              <Badge>{previewData.document.pageCount} pages</Badge>
-              <Badge>{previewData.document.chunkCount} chunks</Badge>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap gap-2 text-xs">
+                <Badge variant="brand">{previewData.document.extension.toUpperCase()}</Badge>
+                <Badge>{previewData.document.wordCount} words</Badge>
+                <Badge>
+                  {previewData.document.processedPages ?? previewData.document.pageCount}/
+                  {previewData.document.pageCount} pages
+                </Badge>
+                <Badge>{previewData.document.chunkCount} chunks</Badge>
+                {previewData.document.emptyPages && previewData.document.emptyPages.length > 0 && (
+                  <Badge variant="warning">
+                    {previewData.document.emptyPages.length} empty page(s)
+                  </Badge>
+                )}
+              </div>
+              <Button
+                size="sm"
+                variant="outline"
+                isLoading={
+                  retryMutation.isPending && retryMutation.variables === previewData.document.id
+                }
+                onClick={() => retryMutation.mutate(previewData.document.id)}
+              >
+                <RefreshCw className="h-3.5 w-3.5" />
+                Reprocess
+              </Button>
             </div>
 
+            {previewData.document.extractionWarning && (
+              <div className="rounded-xl border border-amber-300/60 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-800 dark:text-amber-300">
+                <strong>Extraction Notice:</strong> {previewData.document.extractionWarning}
+              </div>
+            )}
+
+            {/* Inner Workspace Tabs */}
+            <div className="flex flex-wrap gap-1 border-b border-slate-200 dark:border-slate-800 pb-2">
+              {[
+                { id: 'summaries', label: 'Summaries' },
+                {
+                  id: 'coverage',
+                  label: `Topic Outline & Coverage (${previewData.document.extractedTopics?.length ?? 0})`,
+                },
+                {
+                  id: 'extracted',
+                  label: `Extracted Content (${previewData.pages?.length || 1}p)`,
+                },
+                {
+                  id: 'highlights',
+                  label: `Highlights (${docHighlights.length})`,
+                },
+                { id: 'marks_qa', label: 'Marks-Based Q&A' },
+              ].map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() =>
+                    setModalTab(
+                      t.id as 'summaries' | 'coverage' | 'extracted' | 'highlights' | 'marks_qa'
+                    )
+                  }
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                    modalTab === t.id
+                      ? 'bg-[var(--kos-accent)] text-slate-950'
+                      : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Topic Outline & Coverage Tab */}
+            {modalTab === 'coverage' && (
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+                  <div className="rounded-xl border border-[var(--kos-border)] p-3">
+                    <div className="text-[var(--kos-muted)]">Total Pages</div>
+                    <div className="text-base font-bold mt-0.5">{previewData.document.pageCount}</div>
+                  </div>
+                  <div className="rounded-xl border border-[var(--kos-border)] p-3">
+                    <div className="text-[var(--kos-muted)]">Processed Pages</div>
+                    <div className="text-base font-bold mt-0.5">
+                      {previewData.document.processedPages ?? previewData.document.pageCount}
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-[var(--kos-border)] p-3">
+                    <div className="text-[var(--kos-muted)]">Topics Identified</div>
+                    <div className="text-base font-bold mt-0.5">
+                      {previewData.document.extractedTopics?.length ?? 0}
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-[var(--kos-border)] p-3">
+                    <div className="text-[var(--kos-muted)]">Chunks Indexed</div>
+                    <div className="text-base font-bold mt-0.5">{previewData.document.chunkCount}</div>
+                  </div>
+                </div>
+
+                {(() => {
+                  const activeCoverage =
+                    previewData.document.summaries?.[activeSummaryMode]?.coverageReport ?? [];
+                  return activeCoverage.length > 0 ? (
+                    <div className="rounded-xl border border-[var(--kos-border)] overflow-hidden">
+                      <div className="px-3.5 py-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--kos-muted)] border-b border-[var(--kos-border)]">
+                        Section Coverage Report —{' '}
+                        {summaryModes.find((m) => m.value === activeSummaryMode)?.label}
+                      </div>
+                      <div className="overflow-x-auto max-h-64">
+                        <table className="w-full text-xs text-left">
+                          <thead className="bg-slate-50 dark:bg-slate-900/60 text-[var(--kos-muted)]">
+                            <tr>
+                              <th className="px-3 py-2 font-medium">Section</th>
+                              <th className="px-3 py-2 font-medium">Pages</th>
+                              <th className="px-3 py-2 font-medium">Topics</th>
+                              <th className="px-3 py-2 font-medium">Extracted</th>
+                              <th className="px-3 py-2 font-medium">Generated</th>
+                              <th className="px-3 py-2 font-medium">In PDF</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                            {activeCoverage.map((row, idx) => (
+                              <tr key={idx}>
+                                <td className="px-3 py-2 font-medium">{row.sectionTitle}</td>
+                                <td className="px-3 py-2 whitespace-nowrap">{row.pageRange}</td>
+                                <td className="px-3 py-2">{row.topics.length}</td>
+                                <td className="px-3 py-2">{row.extracted ? 'Yes' : 'No'}</td>
+                                <td className="px-3 py-2">{row.generated ? 'Yes' : 'No'}</td>
+                                <td className="px-3 py-2">
+                                  {row.includedInDownload ? 'Yes' : 'No'}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="text-xs text-slate-500">
+                      Generate a summary in the Summaries tab to record the per-section coverage
+                      report for this document.
+                    </p>
+                  );
+                })()}
+
+                {previewData.document.extractedTopics &&
+                  previewData.document.extractedTopics.length > 0 && (
+                    <div className="rounded-xl border border-[var(--kos-border)] p-3 space-y-2">
+                      <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--kos-muted)]">
+                        Extracted Topic Outline ({previewData.document.extractedTopics.length})
+                      </div>
+                      <div className="flex flex-wrap gap-1.5 max-h-60 overflow-y-auto">
+                        {previewData.document.extractedTopics.map((topic) => (
+                          <Badge key={topic} variant="neutral">
+                            {topic}
+                          </Badge>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+              </div>
+            )}
+
+            {/* Marks-Based Q&A Tab */}
+            {modalTab === 'marks_qa' && (
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+                <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  Generate Exam-Ready Marks-Based Answer (scoped to this document)
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {[2, 5, 8, 10, 15].map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => setQaMarks(m)}
+                      className={`px-2.5 py-1 rounded-lg text-xs border ${
+                        qaMarks === m
+                          ? 'border-brand-500 bg-brand-600 text-white font-medium'
+                          : 'border-slate-200 dark:border-slate-700 hover:border-brand-400'
+                      }`}
+                    >
+                      {m} marks
+                    </button>
+                  ))}
+                  <input
+                    type="number"
+                    min={1}
+                    max={20}
+                    value={qaMarks}
+                    onChange={(e) =>
+                      setQaMarks(Math.min(20, Math.max(1, Number(e.target.value) || 1)))
+                    }
+                    className="w-16 h-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 text-xs"
+                    aria-label="Custom marks"
+                  />
+                </div>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <Input
+                    value={qaQuestion}
+                    onChange={(e) => setQaQuestion(e.target.value)}
+                    placeholder="Enter a question from this document..."
+                    className="flex-1 text-xs"
+                  />
+                  <Button
+                    size="sm"
+                    disabled={!qaQuestion.trim() || previewData.document.status !== 'Completed'}
+                    isLoading={qaLoading}
+                    onClick={async () => {
+                      setQaLoading(true);
+                      try {
+                        const res = await aiApi.chat({
+                          message: qaQuestion.trim(),
+                          documentIds: [previewData.document.id],
+                          answerMode: 'marks',
+                          marks: qaMarks,
+                        });
+                        setQaAnswer(res.reply.content);
+                      } catch (err) {
+                        toast(err instanceof Error ? err.message : 'Failed to generate answer', 'error');
+                      } finally {
+                        setQaLoading(false);
+                      }
+                    }}
+                  >
+                    Generate {qaMarks}-Mark Answer
+                  </Button>
+                </div>
+                {qaAnswer && (
+                  <div className="rounded-xl border border-brand-200/70 dark:border-brand-800/70 bg-brand-50/40 dark:bg-brand-950/30 p-4 max-h-[48vh] overflow-y-auto">
+                    <MarkdownView content={qaAnswer} />
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* AI Summaries Section */}
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+            <div className={modalTab === 'summaries' ? 'rounded-xl border border-slate-200 dark:border-slate-800 p-4 space-y-3' : 'hidden'}>
               <div className="flex flex-wrap items-center gap-1.5">
                 {summaryModes.map((m) => {
                   const hasSaved = Boolean(previewData.document.summaries?.[m.value]);
@@ -780,7 +1072,7 @@ export function KnowledgePage() {
                         </div>
                       </div>
                     ) : displayContent ? (
-                      <div className="rounded-xl bg-brand-50/50 dark:bg-brand-950/30 border border-brand-200/70 dark:border-brand-800/70 p-4 max-h-80 overflow-y-auto space-y-3">
+                      <div className="rounded-xl bg-brand-50/50 dark:bg-brand-950/30 border border-brand-200/70 dark:border-brand-800/70 p-4 max-h-[55vh] overflow-y-auto space-y-3">
                         <MarkdownView content={displayContent} />
                         {activeSaved?.keyTakeaways && activeSaved.keyTakeaways.length > 0 && (
                           <div className="pt-2 border-t border-brand-200/60 dark:border-brand-800/60">
@@ -807,7 +1099,7 @@ export function KnowledgePage() {
             </div>
 
             {/* Smart Highlights & Annotations */}
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+            <div className={modalTab === 'highlights' ? 'rounded-xl border border-slate-200 dark:border-slate-800 p-4 space-y-3' : 'hidden'}>
               <div className="flex items-center justify-between">
                 <div className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                   Smart Highlights &amp; Annotations ({docHighlights.length})
@@ -965,7 +1257,7 @@ export function KnowledgePage() {
               )}
             </div>
 
-            <div>
+            <div className={modalTab === 'extracted' ? '' : 'hidden'}>
               <div className="flex items-center justify-between mb-2">
                 <div className="text-xs font-semibold text-slate-500">
                   Extracted Content ({previewData.pages?.length || 1} page
@@ -973,7 +1265,7 @@ export function KnowledgePage() {
                 </div>
               </div>
               {previewData.pages && previewData.pages.length > 0 ? (
-                <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
+                <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-1">
                   {previewData.pages.map((pg) => (
                     <div
                       key={pg.pageNumber}

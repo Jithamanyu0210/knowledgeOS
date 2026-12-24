@@ -108,17 +108,17 @@ export function AnalyticsPage() {
                   type="monotone"
                   dataKey="activities"
                   name="Total Events"
-                  stroke="#4f46e5"
-                  fill="#6366f1"
-                  fillOpacity={0.2}
+                  stroke="#d9ff43"
+                  fill="#d9ff43"
+                  fillOpacity={0.22}
                 />
                 <Area
                   type="monotone"
                   dataKey="reviews"
                   name="Flashcard Reviews"
-                  stroke="#10b981"
-                  fill="#10b981"
-                  fillOpacity={0.2}
+                  stroke="#ff5722"
+                  fill="#ff5722"
+                  fillOpacity={0.18}
                 />
               </AreaChart>
             </ResponsiveContainer>
@@ -144,9 +144,9 @@ export function AnalyticsPage() {
                     type="monotone"
                     dataKey="score"
                     name="Score (%)"
-                    stroke="#4f46e5"
-                    strokeWidth={2}
-                    dot={{ r: 4 }}
+                    stroke="#d9ff43"
+                    strokeWidth={2.5}
+                    dot={{ r: 4, fill: '#ff5722' }}
                   />
                 </LineChart>
               </ResponsiveContainer>
@@ -174,7 +174,7 @@ export function AnalyticsPage() {
                   <Bar
                     dataKey="masteryScore"
                     name="Mastery (%)"
-                    fill="#4f46e5"
+                    fill="#d9ff43"
                     radius={[6, 6, 0, 0]}
                   />
                 </BarChart>

@@ -19,28 +19,28 @@ export function Button({
 }: ButtonProps) {
   const variants = {
     primary:
-      'bg-brand-600 text-white hover:bg-brand-700 shadow-sm focus-visible:ring-brand-500 dark:bg-brand-500 dark:hover:bg-brand-600',
+      'bg-[#d9ff43] text-[#0a0a0a] font-semibold hover:bg-[#c8f528] shadow-sm focus-visible:ring-[#d9ff43]',
     secondary:
-      'bg-slate-100 text-slate-900 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700',
+      'bg-neutral-900 text-white hover:bg-neutral-800 dark:bg-neutral-800 dark:text-white dark:hover:bg-neutral-700',
     outline:
-      'border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800',
+      'border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#121214] text-neutral-900 dark:text-neutral-100 hover:border-neutral-900 dark:hover:border-[#d9ff43]',
     ghost:
-      'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800',
+      'text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200/70 dark:hover:bg-neutral-800/80',
     danger:
-      'bg-rose-600 text-white hover:bg-rose-700 focus-visible:ring-rose-500',
+      'bg-[#ff5722] text-white font-semibold hover:bg-[#e64210] focus-visible:ring-[#ff5722] shadow-sm',
   };
 
   const sizes = {
-    sm: 'h-8 px-3 text-xs rounded-lg gap-1.5',
-    md: 'h-9 px-4 text-sm rounded-lg gap-2',
-    lg: 'h-11 px-5 text-sm rounded-xl gap-2',
+    sm: 'h-8 px-3.5 text-xs rounded-full gap-1.5',
+    md: 'h-9 px-4 text-sm rounded-full gap-2',
+    lg: 'h-11 px-6 text-sm rounded-full gap-2',
   };
 
   return (
     <button
       disabled={disabled || isLoading}
       className={cn(
-        'inline-flex items-center justify-center font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 disabled:opacity-50 disabled:pointer-events-none',
+        'inline-flex items-center justify-center font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 disabled:opacity-50 disabled:pointer-events-none active:scale-[0.98]',
         variants[variant],
         sizes[size],
         className
@@ -61,7 +61,7 @@ export function Card({
   return (
     <div
       className={cn(
-        'rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm',
+        'rounded-2xl border border-[var(--kos-border)] bg-[var(--kos-surface)] shadow-soft dark:shadow-soft-dark transition-colors duration-150',
         className
       )}
       {...props}
@@ -81,17 +81,17 @@ export function Badge({
   children: React.ReactNode;
 }) {
   const styles = {
-    neutral: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
-    brand: 'bg-brand-50 text-brand-700 dark:bg-brand-950/70 dark:text-brand-300',
-    success: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300',
-    warning: 'bg-amber-50 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300',
-    danger: 'bg-rose-50 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300',
+    neutral: 'bg-neutral-200/80 text-neutral-800 dark:bg-neutral-800 dark:text-neutral-200',
+    brand: 'bg-[#d9ff43] text-[#0a0a0a] font-semibold',
+    success: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+    warning: 'bg-amber-500/15 text-amber-800 dark:text-amber-300',
+    danger: 'bg-[#ff5722]/15 text-[#ff5722] dark:text-[#ff784e]',
   };
 
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium',
+        'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium',
         styles[variant],
         className
       )}
@@ -108,7 +108,7 @@ export const Input = React.forwardRef<
   <input
     ref={ref}
     className={cn(
-      'w-full h-9 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 transition-colors',
+      'w-full h-9 rounded-xl border border-[var(--kos-border)] bg-white dark:bg-[#050505] px-3 text-sm text-[var(--kos-text)] placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#d9ff43]/60 focus:border-[#d9ff43] transition-colors',
       className
     )}
     {...props}
@@ -128,12 +128,12 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center text-center py-12 px-6 rounded-xl border border-dashed border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40">
-      <div className="h-11 w-11 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 mb-3">
+    <div className="flex flex-col items-center justify-center text-center py-12 px-6 rounded-2xl border border-dashed border-[var(--kos-border)] bg-[var(--kos-surface)]/60">
+      <div className="h-12 w-12 rounded-2xl bg-[#d9ff43] text-[#0a0a0a] flex items-center justify-center mb-3">
         {icon}
       </div>
-      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{title}</h3>
-      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm">{description}</p>
+      <h3 className="text-sm font-bold text-[var(--kos-text)]">{title}</h3>
+      <p className="text-xs text-[var(--kos-muted)] mt-1 max-w-sm">{description}</p>
       {action && <div className="mt-4">{action}</div>}
     </div>
   );
@@ -143,7 +143,7 @@ export function Skeleton({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        'animate-pulse rounded-lg bg-slate-200/70 dark:bg-slate-800/70',
+        'animate-pulse rounded-2xl bg-neutral-200/80 dark:bg-neutral-800/80',
         className
       )}
     />
@@ -160,7 +160,7 @@ export function PageHeader({
 }) {
   return (
     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
-      <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+      <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--kos-text)] uppercase">
         {title}
       </h1>
       {actions && <div className="flex items-center gap-2 flex-wrap">{actions}</div>}
@@ -183,19 +183,19 @@ export function Modal({
 }) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
       <div
         className={cn(
-          'w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl overflow-hidden',
+          'w-full rounded-2xl border border-[var(--kos-border)] bg-[var(--kos-surface)] shadow-2xl overflow-hidden',
           maxWidth
         )}
       >
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800">
-          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">{title}</h2>
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--kos-border)]">
+          <h2 className="text-base font-bold tracking-tight text-[var(--kos-text)]">{title}</h2>
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="p-1.5 rounded-full text-neutral-400 hover:text-[var(--kos-text)] hover:bg-neutral-200/60 dark:hover:bg-neutral-800 transition-colors"
           >
             <X className="h-4 w-4" />
           </button>

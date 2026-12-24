@@ -211,6 +211,7 @@ export async function summarizeDocument(
       userId,
       title: doc.title,
       text: processed.fullText,
+      pages: processed.pages,
       mode,
       format,
       detailLevel,
@@ -229,13 +230,19 @@ export async function summarizeDocument(
         mode,
         content: result.summary,
         keyTakeaways: result.keyTakeaways,
+        coverageReport: result.coverageReport,
         updatedAt: new Date().toISOString(),
       },
     };
 
+    const mergedTopics = Array.from(
+      new Set([...(doc.extractedTopics ?? []), ...(result.topics ?? [])])
+    );
+
     await repositories.documents.update(documentId, userId, {
       summary: formattedSummary,
       summaries: updatedSummaries,
+      ...(mergedTopics.length > 0 ? { extractedTopics: mergedTopics } : {}),
     });
 
     res.status(200).json({
@@ -244,6 +251,8 @@ export async function summarizeDocument(
         mode,
         summary: result.summary,
         keyTakeaways: result.keyTakeaways,
+        topics: mergedTopics,
+        coverageReport: result.coverageReport,
         savedSummary: updatedSummaries[mode],
       },
     });

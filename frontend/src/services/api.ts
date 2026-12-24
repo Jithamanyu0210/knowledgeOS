@@ -4,6 +4,7 @@ import {
   ConceptEdge,
   ConceptNode,
   Conversation,
+  CoverageReportItem,
   DifficultyLevel,
   DocumentPage,
   DocumentRecord,
@@ -128,6 +129,37 @@ export const documentsApi = {
       }
     );
     return res.data.data.documents;
+  },
+
+  async uploadWithWarnings(
+    files: File[],
+    meta?: { collection?: string; folder?: string; tags?: string }
+  ): Promise<{ documents: DocumentRecord[]; warnings: string[] }> {
+    const formData = new FormData();
+    files.forEach((f) => formData.append('files', f));
+    if (meta?.collection) formData.append('collection', meta.collection);
+    if (meta?.folder) formData.append('folder', meta.folder);
+    if (meta?.tags) formData.append('tags', meta.tags);
+
+    const res = await apiClient.post<
+      ApiEnvelope<{ documents: DocumentRecord[]; warnings?: string[] }>
+    >('/documents/upload', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 120000,
+    });
+    return {
+      documents: res.data.data.documents,
+      warnings: res.data.data.warnings ?? [],
+    };
+  },
+
+  async retry(id: string): Promise<DocumentRecord> {
+    const res = await apiClient.post<ApiEnvelope<{ document: DocumentRecord }>>(
+      `/documents/${id}/retry`,
+      {},
+      { timeout: 120000 }
+    );
+    return res.data.data.document;
   },
 
   async getById(id: string): Promise<{
@@ -269,6 +301,8 @@ export const aiApi = {
     mode: SummaryMode;
     summary: string;
     keyTakeaways: string[];
+    topics?: string[];
+    coverageReport?: CoverageReportItem[];
     savedSummary: SavedDocumentSummary;
   }> {
     const res = await apiClient.post<
@@ -276,9 +310,11 @@ export const aiApi = {
         mode: SummaryMode;
         summary: string;
         keyTakeaways: string[];
+        topics?: string[];
+        coverageReport?: CoverageReportItem[];
         savedSummary: SavedDocumentSummary;
       }>
-    >('/ai/summarize', { documentId, mode, ...(options ?? {}) }, { timeout: 180000 });
+    >('/ai/summarize', { documentId, mode, ...(options ?? {}) }, { timeout: 300000 });
     return res.data.data;
   },
 

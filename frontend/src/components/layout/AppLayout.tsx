@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
-  Award,
   BarChart3,
   CalendarClock,
   ChevronDown,
@@ -26,9 +25,8 @@ import {
   StickyNote,
   Sun,
   Timer,
-  Trophy,
+  User as UserIcon,
   X,
-  Zap,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -66,18 +64,9 @@ const navGroups = [
     label: 'Learning Experience',
     items: [
       { to: '/timeline', label: 'Learning Journey Timeline', icon: History },
-      { to: '/roadmap?mode=ai', label: 'AI Study Roadmap', icon: Compass },
       { to: '/assistant?feature=voice', label: 'Voice-Based AI Learning', icon: Mic },
       { to: '/focus', label: 'Focus & Study Mode', icon: Timer },
       { to: '/mastery', label: 'Knowledge Mastery Map', icon: MapIcon },
-    ],
-  },
-  {
-    label: 'Progress',
-    items: [
-      { to: '/badges', label: 'Badges', icon: Award },
-      { to: '/levels', label: 'Levels', icon: Trophy },
-      { to: '/xp', label: 'XP', icon: Zap },
     ],
   },
   {
@@ -99,9 +88,6 @@ export function AppLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [progressOpen, setProgressOpen] = useState(() =>
-    ['/badges', '/levels', '/xp'].includes(location.pathname)
-  );
   const [activeLearningOpen, setActiveLearningOpen] = useState(() =>
     ['/quizzes', '/flashcards', '/gaps', '/revision', '/roadmap'].includes(location.pathname)
   );
@@ -119,7 +105,7 @@ export function AppLayout() {
   const sidebarContent = (
     <div className="flex flex-col h-full">
       <div className="h-16 px-5 flex items-center gap-2.5 border-b border-slate-200/80 dark:border-slate-800">
-        <div className="h-8 w-8 rounded-lg bg-brand-600 text-white flex items-center justify-center shadow-sm">
+        <div className="h-8 w-8 rounded-xl bg-[#d9ff43] text-[#0a0a0a] flex items-center justify-center shadow-sm">
           <Sparkles className="h-4 w-4" />
         </div>
         <div className="leading-tight">
@@ -133,19 +119,15 @@ export function AppLayout() {
         {navGroups
           .filter((group) => group.label !== 'Insights')
           .map((group) => {
-            const isProgress = group.label === 'Progress';
             const isActiveLearning = group.label === 'Active Learning';
             const isLearningExperience = group.label === 'Learning Experience';
-            const isDropdown = isProgress || isActiveLearning || isLearningExperience;
-            const isOpen = isProgress
-              ? progressOpen
-              : isActiveLearning
+            const isDropdown = isActiveLearning || isLearningExperience;
+            const isOpen = isActiveLearning
               ? activeLearningOpen
               : isLearningExperience
               ? newFeaturesOpen
               : true;
             const toggle = () => {
-              if (isProgress) setProgressOpen((p) => !p);
               if (isActiveLearning) setActiveLearningOpen((p) => !p);
               if (isLearningExperience) setNewFeaturesOpen((p) => !p);
             };
@@ -251,9 +233,9 @@ export function AppLayout() {
   );
 
   return (
-    <div className="min-h-screen flex bg-slate-50 dark:bg-slate-950">
+    <div className="min-h-screen flex bg-[var(--kos-bg)] text-[var(--kos-text)]">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:block w-64 shrink-0 border-r border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900">
+      <aside className="hidden lg:block w-64 shrink-0 border-r border-[var(--kos-border)] bg-[var(--kos-sidebar)] transition-colors duration-150">
         <div className="sticky top-0 h-screen">{sidebarContent}</div>
       </aside>
 
@@ -261,14 +243,14 @@ export function AppLayout() {
       {mobileOpen && (
         <div className="fixed inset-0 z-40 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-slate-950/50"
+            className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative z-50 w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 h-full">
+          <aside className="relative z-50 w-64 bg-[var(--kos-sidebar)] border-r border-[var(--kos-border)] h-full shadow-2xl">
             <button
               type="button"
               onClick={() => setMobileOpen(false)}
-              className="absolute top-4 right-3 p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="absolute top-4 right-3 p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
             >
               <X className="h-4 w-4" />
             </button>
@@ -279,7 +261,7 @@ export function AppLayout() {
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="sticky top-0 z-30 h-16 border-b border-slate-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between gap-3">
+        <header className="sticky top-0 z-30 h-16 border-b border-[var(--kos-border)] bg-[var(--kos-header)] backdrop-blur-md px-4 sm:px-6 flex items-center justify-between gap-3 transition-colors duration-150">
           <div className="flex items-center gap-3 flex-1 min-w-0">
             <button
               type="button"
@@ -343,6 +325,17 @@ export function AppLayout() {
                       </div>
                       <div className="text-xs text-slate-500 truncate">{user?.email}</div>
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProfileOpen(false);
+                        navigate('/profile');
+                      }}
+                      className="w-full flex items-center gap-2 px-3.5 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+                    >
+                      <UserIcon className="h-4 w-4" />
+                      <span>Profile &amp; Progress</span>
+                    </button>
                     <button
                       type="button"
                       onClick={() => {

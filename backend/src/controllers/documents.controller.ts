@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { NextFunction, Request, Response } from 'express';
@@ -13,6 +14,7 @@ import {
 import { generateStudyPdfBuffer } from '../services/documents/pdfExport.service.js';
 import { DocumentRecord, SummaryMode } from '../types/models.js';
 import { AppError } from '../utils/errors.js';
+import { logger } from '../utils/logger.js';
 import { getParam } from '../utils/params.js';
 
 const ALLOWED_EXTENSIONS = new Set(['.pdf', '.docx', '.txt', '.md', '.jpg', '.jpeg', '.png', '.webp']);
@@ -116,10 +118,26 @@ export async function uploadDocuments(req: Request, res: Response, next: NextFun
       .map((t) => t.trim())
       .filter(Boolean);
 
+    const existingDocs = await repositories.documents.findByUser(userId);
     const processedDocs: DocumentRecord[] = [];
+    const warnings: string[] = [];
     const now = new Date().toISOString();
 
     for (const file of files) {
+      const fileBuffer = await fs.readFile(file.path);
+      const contentHash = crypto.createHash('sha256').update(fileBuffer).digest('hex');
+      const duplicate = existingDocs.find(
+        (d) =>
+          (d.contentHash && d.contentHash === contentHash) ||
+          (d.originalName.toLowerCase() === file.originalname.toLowerCase() &&
+            d.sizeBytes === file.size)
+      );
+      if (duplicate) {
+        warnings.push(
+          `"${file.originalname}" matches an existing document ("${duplicate.title}"). Uploaded as a separate copy.`
+        );
+      }
+
       const ext = path.extname(file.originalname).toLowerCase();
       const baseTitle = path.basename(file.originalname, ext);
       const doc: DocumentRecord = {
@@ -131,6 +149,7 @@ export async function uploadDocuments(req: Request, res: Response, next: NextFun
         extension: ext,
         sizeBytes: file.size,
         storagePath: file.path,
+        contentHash,
         status: 'Uploaded',
         pageCount: 0,
         wordCount: 0,
@@ -159,7 +178,7 @@ export async function uploadDocuments(req: Request, res: Response, next: NextFun
 
     res.status(201).json({
       success: true,
-      data: { documents: processedDocs },
+      data: { documents: processedDocs, warnings },
     });
   } catch (err) {
     next(err);
@@ -184,6 +203,22 @@ export async function getDocument(req: Request, res: Response, next: NextFunctio
         pages: processed?.pages ?? [],
       },
     });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function retryDocument(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const userId = req.user!.id;
+    const id = getParam(req);
+    const doc = await repositories.documents.findById(id, userId);
+    if (!doc) {
+      throw new AppError('Document not found', 404, 'DOCUMENT_NOT_FOUND');
+    }
+
+    const updated = await processDocumentPipeline(doc);
+    res.status(200).json({ success: true, data: { document: updated } });
   } catch (err) {
     next(err);
   }
@@ -300,6 +335,10 @@ export async function updateDocumentSummary(
   }
 }
 
+// Bounded user-scoped in-memory cache so repeated PDF downloads do not regenerate or save temp files
+const PDF_CACHE_MAX_ENTRIES = 12;
+const pdfCache = new Map<string, Buffer>();
+
 export async function downloadSummaryPdf(
   req: Request,
   res: Response,
@@ -326,12 +365,32 @@ export async function downloadSummaryPdf(
       );
     }
 
-    const pdfBuffer = await generateStudyPdfBuffer({
+    const payload = {
       title: `${doc.title} — ${SUMMARY_MODE_LABELS[mode]}`,
-      subtitle: `Source: ${doc.originalName}  •  ${doc.pageCount} pages`,
+      subtitle: `Source: ${doc.originalName}  •  ${doc.processedPages ?? doc.pageCount}/${doc.pageCount} pages processed`,
       markdownContent,
       keyTakeaways: saved?.keyTakeaways,
-    });
+      coverageReport: saved?.coverageReport,
+    };
+
+    const cacheHash = crypto
+      .createHash('sha256')
+      .update(JSON.stringify(payload))
+      .digest('hex');
+    const cacheKey = `${userId}:${doc.id}:${mode}:${cacheHash}`;
+
+    let pdfBuffer = pdfCache.get(cacheKey);
+    if (!pdfBuffer) {
+      pdfBuffer = await generateStudyPdfBuffer(payload);
+      if (pdfBuffer.subarray(0, 5).toString() !== '%PDF-') {
+        throw new AppError('Generated PDF failed header validation.', 500, 'PDF_INVALID');
+      }
+      if (pdfCache.size >= PDF_CACHE_MAX_ENTRIES) {
+        const oldestKey = pdfCache.keys().next().value;
+        if (oldestKey) pdfCache.delete(oldestKey);
+      }
+      pdfCache.set(cacheKey, pdfBuffer);
+    }
 
     const safeFileName = `${doc.title.replace(/[^a-z0-9-_]+/gi, '_').slice(0, 50)}_${mode}.pdf`;
     res.setHeader('Content-Type', 'application/pdf');
@@ -339,6 +398,11 @@ export async function downloadSummaryPdf(
     res.setHeader('Content-Length', pdfBuffer.length);
     res.status(200).send(pdfBuffer);
   } catch (err) {
+    logger.error('Summary PDF export failed', {
+      documentId: getParam(req),
+      mode: String(req.query.mode || 'detailed'),
+      error: err instanceof Error ? err.message : String(err),
+    });
     next(err);
   }
 }

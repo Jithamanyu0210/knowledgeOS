@@ -22,9 +22,6 @@ import { GapsPage } from './pages/gaps/GapsPage';
 import { RevisionPage } from './pages/revision/RevisionPage';
 import { AnalyticsPage } from './pages/analytics/AnalyticsPage';
 import { SettingsPage } from './pages/settings/SettingsPage';
-import { BadgesPage } from './pages/gamification/BadgesPage';
-import { LevelsPage } from './pages/gamification/LevelsPage';
-import { XpPage } from './pages/gamification/XpPage';
 import { TimelinePage } from './pages/timeline/TimelinePage';
 import { RoadmapPage } from './pages/roadmap/RoadmapPage';
 import { FocusPage } from './pages/focus/FocusPage';
@@ -103,9 +100,11 @@ export function App() {
                   <Route path="/flashcards" element={<FlashcardsPage />} />
                   <Route path="/gaps" element={<GapsPage />} />
                   <Route path="/revision" element={<RevisionPage />} />
-                  <Route path="/badges" element={<BadgesPage />} />
-                  <Route path="/levels" element={<LevelsPage />} />
-                  <Route path="/xp" element={<XpPage />} />
+                  <Route path="/badges" element={<Navigate to="/profile?tab=progress&section=badges" replace />} />
+                  <Route path="/levels" element={<Navigate to="/profile?tab=progress&section=levels" replace />} />
+                  <Route path="/xp" element={<Navigate to="/profile?tab=progress&section=xp" replace />} />
+                  <Route path="/progress" element={<Navigate to="/profile?tab=progress" replace />} />
+                  <Route path="/profile" element={<SettingsPage defaultTab="profile" />} />
                   <Route path="/timeline" element={<TimelinePage />} />
                   <Route path="/roadmap" element={<RoadmapPage />} />
                   <Route path="/focus" element={<FocusPage />} />

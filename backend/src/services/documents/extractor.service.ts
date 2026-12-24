@@ -11,13 +11,17 @@ export interface ExtractedDocumentContent {
   fullText: string;
   pageCount: number;
   wordCount: number;
+  emptyPages: number[];
+  extractionWarning?: string;
 }
 
 export function cleanText(input: string): string {
   return input
     .replace(/\r\n/g, '\n')
     .replace(/\u0000/g, '')
+    .replace(/[\uf0b7\u25cf\u25aa\u25a0]/g, '•')
     .replace(/[ \t]+/g, ' ')
+    .replace(/([.!?:])\s+n\s+(?=[A-Z])/g, '$1\n• ')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 }
@@ -47,6 +51,7 @@ export async function extractDocumentText(
     const buffer = await fs.readFile(filePath);
     const pdfBytes = new Uint8Array(buffer);
     const pages: DocumentPage[] = [];
+    const emptyPages: number[] = [];
     let currentPage = 0;
 
     // Extract text page-by-page using pdf-parse pagerender hook
@@ -61,19 +66,33 @@ export async function extractDocumentText(
           pageText += item.hasEOL ? '\n' : ' ';
         }
         const cleanedPage = cleanText(pageText);
-        if (cleanedPage) {
+        if (cleanedPage.length >= 10) {
           pages.push({ pageNumber: currentPage, text: cleanedPage });
+        } else {
+          emptyPages.push(currentPage);
         }
         return cleanedPage;
       },
     });
 
+    const realPageCount = Math.max(parsed.numpages || 0, currentPage, pages.length, 1);
+
     if (pages.length === 0 && parsed.text) {
       const cleaned = cleanText(parsed.text);
-      return buildResult(splitIntoLogicalPages(cleaned, 2200));
+      const fallbackPages = splitIntoLogicalPages(cleaned, 2200);
+      return buildResult(fallbackPages, realPageCount, []);
     }
 
-    return buildResult(pages);
+    const warning =
+      pages.length === 0
+        ? 'No selectable text found. This PDF appears to be scanned/image-only and requires OCR.'
+        : emptyPages.length > 0
+        ? `${emptyPages.length} of ${realPageCount} page(s) had little or no extractable text (pages: ${emptyPages
+            .slice(0, 10)
+            .join(', ')}${emptyPages.length > 10 ? '...' : ''}).`
+        : undefined;
+
+    return buildResult(pages, realPageCount, emptyPages, warning);
   }
 
   if (ext === '.jpg' || ext === '.jpeg' || ext === '.png' || ext === '.webp') {
@@ -129,13 +148,20 @@ function splitIntoLogicalPages(text: string, charsPerPage: number): DocumentPage
   return pages;
 }
 
-function buildResult(pages: DocumentPage[]): ExtractedDocumentContent {
+function buildResult(
+  pages: DocumentPage[],
+  overridePageCount?: number,
+  emptyPages: number[] = [],
+  extractionWarning?: string
+): ExtractedDocumentContent {
   const fullText = pages.map((p) => p.text).join('\n\n').trim();
   const wordCount = fullText ? fullText.split(/\s+/).filter(Boolean).length : 0;
   return {
     pages,
     fullText,
-    pageCount: Math.max(1, pages.length),
+    pageCount: Math.max(1, overridePageCount ?? pages.length),
     wordCount,
+    emptyPages,
+    ...(extractionWarning ? { extractionWarning } : {}),
   };
 }

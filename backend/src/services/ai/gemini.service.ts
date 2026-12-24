@@ -17,8 +17,8 @@ import { isDuplicateText } from '../../utils/similarity.js';
 
 const AI_TIMEOUT_MS = 45_000;
 const MAX_RETRIES = 2;
-const DIRECT_SUMMARY_CHAR_LIMIT = 24_000;
-const SUMMARY_CHUNK_CHAR_SIZE = 18_000;
+const DIRECT_SUMMARY_CHAR_LIMIT = 14_000;
+const SUMMARY_CHUNK_CHAR_SIZE = 12_000;
 
 export interface GeminiGenerationResult {
   text: string;
@@ -271,6 +271,41 @@ function parseJsonResponse<T>(rawText: string): T {
   }
 }
 
+function groupPagesIntoChunks(
+  pages: Array<{ pageNumber: number; text: string }>,
+  maxChars: number
+): Array<{ pageRange: string; text: string }> {
+  const groups: Array<{ pageRange: string; text: string }> = [];
+  let buf = '';
+  let startPage = pages[0]?.pageNumber ?? 1;
+  let endPage = startPage;
+
+  for (const p of pages) {
+    const entry = `[Page ${p.pageNumber}]\n${p.text.trim()}`;
+    if (buf.length + entry.length > maxChars && buf.length > 0) {
+      groups.push({
+        pageRange: startPage === endPage ? `Page ${startPage}` : `Pages ${startPage}–${endPage}`,
+        text: buf.trim(),
+      });
+      buf = entry;
+      startPage = p.pageNumber;
+      endPage = p.pageNumber;
+    } else {
+      if (!buf) startPage = p.pageNumber;
+      endPage = p.pageNumber;
+      buf = buf ? `${buf}\n\n${entry}` : entry;
+    }
+  }
+
+  if (buf.trim()) {
+    groups.push({
+      pageRange: startPage === endPage ? `Page ${startPage}` : `Pages ${startPage}–${endPage}`,
+      text: buf.trim(),
+    });
+  }
+  return groups;
+}
+
 function splitTextForSummarization(text: string, maxChunkChars: number): string[] {
   const cleaned = text.trim();
   if (!cleaned) return [];
@@ -511,13 +546,26 @@ Respond strictly as JSON with this schema:
     userId: string;
     title: string;
     text: string;
+    pages?: Array<{ pageNumber: number; text: string }>;
     mode?: SummaryMode;
     format?: SummaryFormat;
     detailLevel?: SummaryDetailLevel;
     enhancementMode?: SummaryEnhancementMode;
     includeSections?: string[];
     outputLanguage?: string;
-  }): Promise<{ summary: string; keyTakeaways: string[] }> {
+  }): Promise<{
+    summary: string;
+    keyTakeaways: string[];
+    topics: string[];
+    coverageReport: Array<{
+      sectionTitle: string;
+      pageRange: string;
+      extracted: boolean;
+      generated: boolean;
+      includedInDownload: boolean;
+      topics: string[];
+    }>;
+  }> {
     const cleaned = params.text.trim();
     if (!cleaned) {
       throw new AppError(
@@ -604,21 +652,22 @@ Respond strictly as JSON with this schema:
       .filter(Boolean)
       .join('\n');
 
-    const summarySchema = {
-      type: 'object',
-      properties: {
-        summary: { type: 'string' },
-        keyTakeaways: { type: 'array', items: { type: 'string' } },
-      },
-      required: ['summary', 'keyTakeaways'],
-    };
+      const summarySchema = {
+        type: 'object',
+        properties: {
+          summary: { type: 'string' },
+          keyTakeaways: { type: 'array', items: { type: 'string' } },
+          topics: { type: 'array', items: { type: 'string' } },
+        },
+        required: ['summary', 'keyTakeaways', 'topics'],
+      };
 
     // Small/medium documents: summarize directly
     if (cleaned.length <= DIRECT_SUMMARY_CHAR_LIMIT) {
       const prompt = `Summarize the following document titled "${params.title}".
 ${combinedDirectives}
 
-Return 5-7 clear **keyTakeaways** based strictly on the document text. Do not invent facts outside the document unless AI-ENHANCED MODE is enabled above.
+Extract ALL meaningful topics/subtopics covered in "topics" and return 5-7 clear **keyTakeaways** based strictly on the document text. Do not invent facts outside the document unless AI-ENHANCED MODE is enabled above.
 
 DOCUMENT TEXT:
 ${cleaned}
@@ -626,64 +675,210 @@ ${cleaned}
 Respond strictly as JSON:
 {
   "summary": "Formatted Markdown output matching the requested summary style",
-  "keyTakeaways": ["takeaway 1", "takeaway 2"]
+  "keyTakeaways": ["takeaway 1", "takeaway 2"],
+  "topics": ["Topic 1", "Topic 2"]
 }`;
 
       const res = await generateText(params.userId, 'summarize_document', prompt, {
         jsonMode: true,
         jsonSchema: summarySchema,
       });
-      const parsed = parseJsonResponse<{ summary: string; keyTakeaways?: string[] }>(res.text);
+      const parsed = parseJsonResponse<{
+        summary: string;
+        keyTakeaways?: string[];
+        topics?: string[];
+      }>(res.text);
+      const topics = Array.isArray(parsed.topics) ? parsed.topics : [];
+      const pageRange =
+        params.pages && params.pages.length > 0
+          ? params.pages.length === 1
+            ? `Page ${params.pages[0].pageNumber}`
+            : `Pages ${params.pages[0].pageNumber}–${params.pages[params.pages.length - 1].pageNumber}`
+          : 'Full Document';
       return {
         summary: parsed.summary,
         keyTakeaways: Array.isArray(parsed.keyTakeaways) ? parsed.keyTakeaways : [],
+        topics,
+        coverageReport: [
+          {
+            sectionTitle: params.title,
+            pageRange,
+            extracted: true,
+            generated: Boolean(parsed.summary?.trim()),
+            includedInDownload: Boolean(parsed.summary?.trim()),
+            topics,
+          },
+        ],
       };
     }
 
-    // Large documents: hierarchical map-reduce chunk summarization (no silent truncation)
-    const chunks = splitTextForSummarization(cleaned, SUMMARY_CHUNK_CHAR_SIZE);
-    logger.info('Running chunked document summarization', {
+    // Large documents: Lossless section-by-section assembly (ZERO single-call compression drops!)
+    const chunks =
+      params.pages && params.pages.length > 0
+        ? groupPagesIntoChunks(params.pages, 10_000)
+        : splitTextForSummarization(cleaned, 10_000).map((text, idx) => ({
+            pageRange: `Part ${idx + 1}`,
+            text,
+          }));
+
+    logger.info('Running lossless multi-stage document summarization', {
       title: params.title,
       mode,
       totalChars: cleaned.length,
       chunks: chunks.length,
     });
 
-    const chunkSummaries: string[] = [];
+    const sectionMarkdowns: string[] = [];
+    const coverageReport: Array<{
+      sectionTitle: string;
+      pageRange: string;
+      extracted: boolean;
+      generated: boolean;
+      includedInDownload: boolean;
+      topics: string[];
+    }> = [];
+    const topicSet = new Set<string>();
+    const orderedTopics: string[] = [];
+
+    const chunkSchema = {
+      type: 'object',
+      properties: {
+        sectionTitle: { type: 'string' },
+        topics: { type: 'array', items: { type: 'string' } },
+        contentMarkdown: { type: 'string' },
+      },
+      required: ['sectionTitle', 'topics', 'contentMarkdown'],
+    };
+
     for (let i = 0; i < chunks.length; i++) {
-      const chunkPrompt = `Summarize section ${i + 1} of ${chunks.length} from the document "${params.title}".
-Capture all main ideas, topics, definitions, formulas, examples, and conclusions strictly from this section.
-Return a concise, information-dense Markdown summary (no JSON wrapper).
-
-SECTION ${i + 1}:
-${chunks[i]}`;
-
-      const chunkRes = await generateText(params.userId, 'summarize_document_chunk', chunkPrompt);
-      chunkSummaries.push(`Section ${i + 1}:\n${chunkRes.text.trim()}`);
-    }
-
-    const combinedPrompt = `You are combining section summaries from a large document titled "${params.title}".
+      const ch = chunks[i];
+      const chunkPrompt = `Create a COMPLETE, UNABRIDGED study section for Part ${i + 1} of ${
+        chunks.length
+      } (${ch.pageRange}) of "${params.title}".
 ${combinedDirectives}
 
-Synthesize them coherently based strictly on the provided section summaries and return 5-8 clear **keyTakeaways**.
+STRICT COMPLETENESS RULES:
+- Preserve EVERY heading, subheading, topic, definition, bullet point, step, formula, comparison, code snippet, and example from the text below.
+- Do NOT skip, merge away, or shorten any heading or important point.
+- Do NOT invent facts outside the text unless AI-ENHANCED MODE is enabled above.
+- List EVERY heading/topic/subtopic covered here in "topics".
 
-SECTION SUMMARIES:
-${chunkSummaries.join('\n\n---\n\n')}
+SOURCE TEXT (${ch.pageRange}):
+${ch.text}
 
 Respond strictly as JSON:
 {
-  "summary": "Cohesive formatted Markdown output covering the entire document",
-  "keyTakeaways": ["takeaway 1", "takeaway 2"]
+  "sectionTitle": "Clear descriptive title for this section",
+  "topics": ["Heading 1", "Subheading 1.1"],
+  "contentMarkdown": "Complete structured Markdown preserving every heading, subheading, definition, example, and point from this section"
 }`;
 
-    const finalRes = await generateText(params.userId, 'summarize_document', combinedPrompt, {
+      const chunkRes = await generateText(params.userId, 'summarize_document_chunk', chunkPrompt, {
+        jsonMode: true,
+        jsonSchema: chunkSchema,
+      });
+      const chunkParsed = parseJsonResponse<{
+        sectionTitle?: string;
+        topics?: string[];
+        contentMarkdown?: string;
+      }>(chunkRes.text);
+
+      const chunkTopics: string[] = [];
+      for (const t of Array.isArray(chunkParsed.topics) ? chunkParsed.topics : []) {
+        const clean = t.trim();
+        if (!clean) continue;
+        chunkTopics.push(clean);
+        const key = clean.toLowerCase();
+        if (!topicSet.has(key)) {
+          topicSet.add(key);
+          orderedTopics.push(clean);
+        }
+      }
+
+      const title = chunkParsed.sectionTitle?.trim() || `Part ${i + 1}`;
+      const body = (chunkParsed.contentMarkdown ?? '').trim();
+      sectionMarkdowns.push(`## ${i + 1}. ${title} (${ch.pageRange})\n\n${body}`);
+      coverageReport.push({
+        sectionTitle: title,
+        pageRange: ch.pageRange,
+        extracted: true,
+        generated: body.length > 0,
+        includedInDownload: body.length > 0,
+        topics: chunkTopics,
+      });
+    }
+
+    // For QUICK summary, synthesize into one concise whole-document overview
+    if (mode === 'quick') {
+      const perSectionBudget = Math.max(800, Math.floor(32_000 / Math.max(chunks.length, 1)));
+      const balancedDigest = sectionMarkdowns
+        .map((sec) => (sec.length > perSectionBudget ? `${sec.slice(0, perSectionBudget)}\n...` : sec))
+        .join('\n\n');
+
+      const quickPrompt = `Create a crisp **Quick Summary** covering ALL ${chunks.length} sections of "${params.title}".
+Cover the main ideas from EVERY section (from start to end, not just the introduction) and return 6-8 keyTakeaways.
+
+TOPIC CHECKLIST:
+${orderedTopics.map((t, idx) => `${idx + 1}. ${t}`).join('\n')}
+
+SECTION NOTES:
+${balancedDigest}
+
+Respond strictly as JSON:
+{
+  "summary": "Concise Quick Summary covering the entire document",
+  "keyTakeaways": ["takeaway 1", "takeaway 2"],
+  "topics": ["Topic 1", "Topic 2"]
+}`;
+      const quickRes = await generateText(params.userId, 'summarize_document', quickPrompt, {
+        jsonMode: true,
+        jsonSchema: summarySchema,
+      });
+      const quickParsed = parseJsonResponse<{
+        summary: string;
+        keyTakeaways?: string[];
+      }>(quickRes.text);
+      return {
+        summary: quickParsed.summary ?? sectionMarkdowns.join('\n\n'),
+        keyTakeaways: Array.isArray(quickParsed.keyTakeaways) ? quickParsed.keyTakeaways : [],
+        topics: orderedTopics,
+        coverageReport,
+      };
+    }
+
+    // For Detailed, Exam Prep, Chapter-wise, Complete Notes, and Custom:
+    // Assemble LOSSLESSLY — every section, heading, subheading, definition, example & point preserved!
+    const tocLines = orderedTopics.map((t) => `- ${t}`).join('\n');
+    const overviewHeader = `# ${params.title}\n\n## Table of Contents (${orderedTopics.length} Topics Covered)\n\n${tocLines}\n\n---`;
+    const assembledSummary = `${overviewHeader}\n\n${sectionMarkdowns.join('\n\n---\n\n')}`;
+
+    // Generate concise document-wide Key Takeaways without touching the full assembled body!
+    const takeawaysPrompt = `Based on this complete topic list and document title "${params.title}", generate 8-12 concise, high-value Key Takeaways spanning the entire document from start to end.
+
+TOPICS COVERED:
+${orderedTopics.slice(0, 120).map((t, i) => `${i + 1}. ${t}`).join('\n')}
+
+Respond strictly as JSON:
+{
+  "keyTakeaways": ["takeaway 1", "takeaway 2"]
+}`;
+    const tkRes = await generateText(params.userId, 'summarize_document_takeaways', takeawaysPrompt, {
       jsonMode: true,
-      jsonSchema: summarySchema,
+      jsonSchema: {
+        type: 'object',
+        properties: {
+          keyTakeaways: { type: 'array', items: { type: 'string' } },
+        },
+        required: ['keyTakeaways'],
+      },
     });
-    const parsed = parseJsonResponse<{ summary: string; keyTakeaways?: string[] }>(finalRes.text);
+    const tkParsed = parseJsonResponse<{ keyTakeaways?: string[] }>(tkRes.text);
+
     return {
-      summary: parsed.summary,
-      keyTakeaways: Array.isArray(parsed.keyTakeaways) ? parsed.keyTakeaways : [],
+      summary: assembledSummary,
+      keyTakeaways: Array.isArray(tkParsed.keyTakeaways) ? tkParsed.keyTakeaways : [],
+      topics: orderedTopics,
+      coverageReport,
     };
   },
 

@@ -30,10 +30,20 @@ export type SummaryFormat =
 export type SummaryDetailLevel = 'short' | 'medium' | 'detailed' | 'very_detailed';
 export type SummaryEnhancementMode = 'source_only' | 'ai_enhanced';
 
+export interface CoverageReportItem {
+  sectionTitle: string;
+  pageRange: string;
+  extracted: boolean;
+  generated: boolean;
+  includedInDownload: boolean;
+  topics: string[];
+}
+
 export interface SavedDocumentSummary {
   mode: SummaryMode;
   content: string;
   keyTakeaways: string[];
+  coverageReport?: CoverageReportItem[];
   updatedAt: string;
 }
 
@@ -45,11 +55,17 @@ export interface DocumentRecord {
   mimeType: string;
   extension: string;
   sizeBytes: number;
+  contentHash?: string;
   status: DocumentStatus;
   errorMessage?: string;
   pageCount: number;
+  processedPages?: number;
   wordCount: number;
   chunkCount: number;
+  emptyPages?: number[];
+  extractionWarning?: string;
+  extractedTopics?: string[];
+  lastProcessedAt?: string;
   extractedTextPreview: string;
   tags: string[];
   collection: string;

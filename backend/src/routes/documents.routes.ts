@@ -5,6 +5,7 @@ import {
   downloadSummaryPdf,
   getDocument,
   listDocuments,
+  retryDocument,
   updateDocument,
   updateDocumentSummary,
   uploadDocuments,
@@ -20,6 +21,7 @@ router.use(requireAuth);
 router.get('/', listDocuments);
 router.post('/upload', uploadMiddleware.array('files', 10), uploadDocuments);
 router.get('/:id', getDocument);
+router.post('/:id/retry', retryDocument);
 router.get('/:id/download', downloadDocument);
 router.get('/:id/summary/pdf', downloadSummaryPdf);
 router.put('/:id/summary', validateBody(updateDocumentSummarySchema), updateDocumentSummary);

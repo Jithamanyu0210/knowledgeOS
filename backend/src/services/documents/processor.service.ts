@@ -72,9 +72,13 @@ export async function processDocumentPipeline(doc: DocumentRecord): Promise<Docu
     const updated = await repositories.documents.update(doc.id, doc.userId, {
       status: 'Completed',
       pageCount: extracted.pageCount,
+      processedPages: extracted.pages.length,
       wordCount: extracted.wordCount,
       chunkCount: chunkRecords.length,
+      emptyPages: extracted.emptyPages,
+      extractionWarning: extracted.extractionWarning,
       extractedTextPreview: preview,
+      lastProcessedAt: new Date().toISOString(),
     });
 
     await repositories.activities.create({
