@@ -146,10 +146,22 @@ export function SettingsPage({ defaultTab }: { defaultTab?: SettingsTab }) {
 
   return (
     <div className="space-y-6 max-w-5xl">
-      <PageHeader title={activeTab === 'progress' ? 'Profile & Progress' : defaultTab === 'profile' ? 'Profile' : 'Settings'} />
+      <PageHeader
+        title={activeTab === 'progress' ? 'Profile & Progress' : defaultTab === 'profile' ? 'Profile' : 'Settings'}
+        description="Manage your personal details, learning progress, AI preferences, and account security."
+        stats={
+          analytics?.gamification
+            ? [
+                { label: 'Level', value: analytics.gamification.level, highlight: true },
+                { label: 'XP', value: analytics.gamification.totalXp },
+                { label: 'Streak', value: `${analytics.gamification.currentStreak}d` },
+              ]
+            : undefined
+        }
+      />
 
       {/* Section Navigation */}
-      <div className="flex flex-wrap gap-1.5 border-b border-slate-200 dark:border-slate-800 pb-2">
+      <div className="flex flex-wrap gap-1.5 rounded-2xl p-1.5 kos-studio">
         {[
           { id: 'profile' as SettingsTab, label: 'Profile & Account', icon: User },
           { id: 'progress' as SettingsTab, label: 'Learning Progress', icon: Trophy },
@@ -163,10 +175,10 @@ export function SettingsPage({ defaultTab }: { defaultTab?: SettingsTab }) {
               key={tab.id}
               type="button"
               onClick={() => setTab(tab.id)}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium transition-colors ${
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
                 active
-                  ? 'bg-brand-600 text-white'
-                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  ? 'bg-[#315fe8] text-white shadow-sm ring-2 ring-[#ffd84d]/60'
+                  : 'text-[var(--kos-muted)] hover:bg-[var(--kos-surface)] hover:text-[var(--kos-text)]'
               }`}
             >
               <Icon className="h-3.5 w-3.5" />
@@ -180,9 +192,11 @@ export function SettingsPage({ defaultTab }: { defaultTab?: SettingsTab }) {
       {activeTab === 'profile' && (
         <div className="space-y-6">
           <Card className="p-6 space-y-4">
-            <div className="flex items-center gap-2">
-              <User className="h-4 w-4 text-brand-600" />
-              <h2 className="text-sm font-semibold">Profile &amp; Account Details</h2>
+            <div className="flex items-center gap-2.5">
+              <div className="h-8 w-8 rounded-xl bg-[#315fe8] text-white flex items-center justify-center ring-2 ring-[#ffd84d]/50">
+                <User className="h-4 w-4" />
+              </div>
+              <h2 className="font-display text-base font-bold">Profile &amp; Account Details</h2>
             </div>
 
             <form
@@ -193,15 +207,15 @@ export function SettingsPage({ defaultTab }: { defaultTab?: SettingsTab }) {
               className="grid grid-cols-1 sm:grid-cols-2 gap-4"
             >
               <div>
-                <label className="block text-xs font-medium mb-1">Full Name</label>
+                <label className="kos-label">Full Name</label>
                 <Input value={name} onChange={(e) => setName(e.target.value)} required />
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1">Email Address</label>
+                <label className="kos-label">Email Address</label>
                 <Input value={user?.email || ''} disabled className="opacity-70" />
               </div>
               <div className="sm:col-span-2 flex items-center justify-between pt-1">
-                <span className="text-xs text-slate-500">
+                <span className="font-mono text-xs text-[var(--kos-muted)]">
                   Member since {user?.createdAt ? formatDate(user.createdAt) : '—'}
                 </span>
                 <Button type="submit" size="sm" isLoading={profileMutation.isPending}>
@@ -214,11 +228,13 @@ export function SettingsPage({ defaultTab }: { defaultTab?: SettingsTab }) {
           {/* Compact Learning Progress Summary inside Profile */}
           <Card className="p-6 space-y-4">
             <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <Trophy className="h-4 w-4 text-brand-600" />
-                <h2 className="text-sm font-semibold">Learning Progress</h2>
+              <div className="flex items-center gap-2.5">
+                <div className="h-8 w-8 rounded-xl bg-[#10182b] text-[#ffd84d] flex items-center justify-center">
+                  <Trophy className="h-4 w-4" />
+                </div>
+                <h2 className="font-display text-base font-bold">Learning Progress</h2>
               </div>
-              <Button size="sm" variant="outline" onClick={() => setTab('progress', 'overview')}>
+              <Button size="sm" variant="highlight" onClick={() => setTab('progress', 'overview')}>
                 View Full Progress
               </Button>
             </div>
@@ -226,27 +242,27 @@ export function SettingsPage({ defaultTab }: { defaultTab?: SettingsTab }) {
               <Skeleton className="h-20" />
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-3">
-                  <div className="text-slate-500 flex items-center gap-1">
-                    <Flame className="h-3.5 w-3.5 text-amber-500" /> Streak
+                <div className="rounded-2xl bg-gradient-to-br from-[#10182b] to-[#172b59] text-white border border-[#315fe8]/30 p-3.5">
+                  <div className="text-[#cbd5e1] flex items-center gap-1 font-mono text-[10px] uppercase">
+                    <Flame className="h-3.5 w-3.5 text-[#ffd84d]" /> Streak
                   </div>
-                  <div className="text-lg font-bold mt-1">
+                  <div className="font-mono text-xl font-bold text-[#ffd84d] mt-1 tabular-nums">
                     {analytics.gamification?.currentStreak ?? 0}d
                   </div>
                 </div>
-                <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-3">
-                  <div className="text-slate-500 flex items-center gap-1">
-                    <Trophy className="h-3.5 w-3.5 text-brand-500" /> Level
+                <div className="rounded-2xl bg-[#eef3ff] dark:bg-[#172b59]/60 border border-[#315fe8]/25 p-3.5">
+                  <div className="text-[var(--kos-muted)] flex items-center gap-1 font-mono text-[10px] uppercase">
+                    <Trophy className="h-3.5 w-3.5 text-[#315fe8]" /> Level
                   </div>
-                  <div className="text-lg font-bold mt-1">
-                    Level {analytics.gamification?.level ?? 1}
+                  <div className="font-mono text-xl font-bold mt-1 tabular-nums">
+                    Lv {analytics.gamification?.level ?? 1}
                   </div>
                 </div>
-                <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-3">
-                  <div className="text-slate-500 flex items-center gap-1">
-                    <Zap className="h-3.5 w-3.5 text-amber-500" /> Total XP
+                <div className="rounded-2xl bg-[#fff2b8]/70 dark:bg-[#ffd84d]/15 border border-[#ffd84d]/70 p-3.5">
+                  <div className="text-[#172b59] dark:text-[#fff2b8] flex items-center gap-1 font-mono text-[10px] uppercase">
+                    <Zap className="h-3.5 w-3.5" /> Total XP
                   </div>
-                  <div className="text-lg font-bold mt-1">
+                  <div className="font-mono text-xl font-bold text-[#10182b] dark:text-[#ffd84d] mt-1 tabular-nums">
                     {analytics.gamification?.totalXp ?? 0} XP
                   </div>
                 </div>
@@ -302,68 +318,71 @@ export function SettingsPage({ defaultTab }: { defaultTab?: SettingsTab }) {
             <div className="space-y-6">
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 <Card className="p-4">
-                  <div className="text-xs text-slate-500">Current Streak</div>
-                  <div className="text-2xl font-bold mt-1">
-                    {analytics.gamification?.currentStreak ?? 0} days
+                  <div className="kos-label">Current Streak</div>
+                  <div className="font-display text-2xl font-bold mt-1">
+                    {analytics.gamification?.currentStreak ?? 0}{' '}
+                    {(analytics.gamification?.currentStreak ?? 0) === 1 ? 'day' : 'days'}
                   </div>
-                  <div className="text-[11px] text-slate-400 mt-0.5">
-                    Longest: {analytics.gamification?.longestStreak ?? 0} days
+                  <div className="font-mono text-[11px] text-[var(--kos-muted)] mt-0.5">
+                    Longest: {analytics.gamification?.longestStreak ?? 0}d
                   </div>
                 </Card>
                 <Card className="p-4">
-                  <div className="text-xs text-slate-500">Level &amp; XP</div>
-                  <div className="text-2xl font-bold mt-1">
+                  <div className="kos-label">Level &amp; XP</div>
+                  <div className="font-display text-2xl font-bold mt-1">
                     Level {analytics.gamification?.level ?? 1}
                   </div>
-                  <div className="text-[11px] text-slate-400 mt-0.5">
+                  <div className="font-mono text-[11px] text-[var(--kos-muted)] mt-0.5">
                     {analytics.gamification?.totalXp ?? 0} total XP
                   </div>
                 </Card>
                 <Card className="p-4">
-                  <div className="text-xs text-slate-500">Documents &amp; Notes</div>
-                  <div className="text-2xl font-bold mt-1">
+                  <div className="kos-label">Documents &amp; Notes</div>
+                  <div className="font-display text-2xl font-bold mt-1">
                     {analytics.totals.documents + analytics.totals.notes}
                   </div>
-                  <div className="text-[11px] text-slate-400 mt-0.5">
-                    {analytics.totals.documents} docs • {analytics.totals.notes} notes
+                  <div className="font-mono text-[11px] text-[var(--kos-muted)] mt-0.5">
+                    {analytics.totals.documents} {analytics.totals.documents === 1 ? 'doc' : 'docs'} •{' '}
+                    {analytics.totals.notes} {analytics.totals.notes === 1 ? 'note' : 'notes'}
                   </div>
                 </Card>
                 <Card className="p-4">
-                  <div className="text-xs text-slate-500">Avg Quiz Score</div>
-                  <div className="text-2xl font-bold mt-1">
+                  <div className="kos-label">Avg Quiz Score</div>
+                  <div className="font-display text-2xl font-bold mt-1">
                     {Math.round(analytics.totals.averageQuizScore)}%
                   </div>
-                  <div className="text-[11px] text-slate-400 mt-0.5">
-                    {analytics.totals.quizAttempts} attempts
+                  <div className="font-mono text-[11px] text-[var(--kos-muted)] mt-0.5">
+                    {analytics.totals.quizAttempts}{' '}
+                    {analytics.totals.quizAttempts === 1 ? 'attempt' : 'attempts'}
                   </div>
                 </Card>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Card className="p-5 space-y-3">
-                  <h3 className="text-sm font-semibold">Learning Statistics</h3>
+                  <h3 className="font-display text-base font-bold">Learning Statistics</h3>
                   <div className="grid grid-cols-2 gap-2.5 text-xs">
-                    <div className="rounded-lg bg-slate-50 dark:bg-slate-800/60 p-2.5">
-                      <div className="text-slate-500">Flashcards Reviewed</div>
-                      <div className="text-base font-semibold mt-0.5">
+                    <div className="rounded-xl border border-[var(--kos-border)] bg-[var(--kos-surface-muted)]/45 p-3">
+                      <div className="text-[var(--kos-muted)]">Flashcards Reviewed</div>
+                      <div className="font-mono text-lg font-bold mt-0.5">
                         {analytics.totals.flashcardReviews}
                       </div>
                     </div>
-                    <div className="rounded-lg bg-slate-50 dark:bg-slate-800/60 p-2.5">
-                      <div className="text-slate-500">Revisions Completed</div>
-                      <div className="text-base font-semibold mt-0.5">
+                    <div className="rounded-xl border border-[var(--kos-border)] bg-[var(--kos-surface-muted)]/45 p-3">
+                      <div className="text-[var(--kos-muted)]">Revisions Completed</div>
+                      <div className="font-mono text-lg font-bold mt-0.5">
                         {analytics.totals.completedRevisions}
                       </div>
                     </div>
-                    <div className="rounded-lg bg-slate-50 dark:bg-slate-800/60 p-2.5">
-                      <div className="text-slate-500">Active Days</div>
-                      <div className="text-base font-semibold mt-0.5">
+                    <div className="rounded-xl border border-[var(--kos-border)] bg-[var(--kos-surface-muted)]/45 p-3">
+                      <div className="text-[var(--kos-muted)]">Active Days</div>
+                      <div className="font-mono text-lg font-bold mt-0.5">
                         {analytics.gamification?.totalActiveDays ?? 0}
                       </div>
                     </div>
-                    <div className="rounded-lg bg-slate-50 dark:bg-slate-800/60 p-2.5">
-                      <div className="text-slate-500">AI Conversations</div>
-                      <div className="text-base font-semibold mt-0.5">
+                    <div className="rounded-xl border border-[var(--kos-border)] bg-[var(--kos-surface-muted)]/45 p-3">
+                      <div className="text-[var(--kos-muted)]">AI Conversations</div>
+                      <div className="font-mono text-lg font-bold mt-0.5">
                         {analytics.totals.conversations}
                       </div>
                     </div>
@@ -371,18 +390,18 @@ export function SettingsPage({ defaultTab }: { defaultTab?: SettingsTab }) {
                 </Card>
 
                 <Card className="p-5 space-y-3">
-                  <h3 className="text-sm font-semibold">Recent Study Activity</h3>
+                  <h3 className="font-display text-base font-bold">Recent Study Activity</h3>
                   {analytics.recentActivity.length === 0 ? (
-                    <p className="text-xs text-slate-500">No study activity recorded yet.</p>
+                    <p className="text-xs text-[var(--kos-muted)]">No study activity recorded yet.</p>
                   ) : (
                     <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
                       {analytics.recentActivity.slice(0, 8).map((act) => (
                         <div
                           key={act.id}
-                          className="flex items-center justify-between gap-2 text-xs border-b border-slate-100 dark:border-slate-800 pb-2 last:border-b-0"
+                          className="flex items-center justify-between gap-2 text-xs border-b border-[var(--kos-border)] pb-2 last:border-b-0"
                         >
                           <span className="truncate font-medium">{act.title}</span>
-                          <span className="text-[11px] text-slate-400 shrink-0">
+                          <span className="font-mono text-[10px] text-[var(--kos-muted)] shrink-0">
                             {formatRelativeTime(act.createdAt)}
                           </span>
                         </div>

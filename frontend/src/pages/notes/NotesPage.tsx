@@ -150,10 +150,14 @@ export function NotesPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Notes"
+        title="My Notes"
         description="Write structured Markdown notes, tag topics, pin key references, and link to documents."
+        stats={[
+          { label: 'Notes', value: notes.length, highlight: true },
+          { label: 'Pinned', value: notes.filter((n) => n.isPinned).length },
+        ]}
         actions={
-          <Button size="sm" onClick={() => openEditor()}>
+          <Button size="md" variant="highlight" onClick={() => openEditor()}>
             <Plus className="h-4 w-4" />
             New Note
           </Button>

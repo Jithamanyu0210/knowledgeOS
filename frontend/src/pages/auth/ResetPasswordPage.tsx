@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { AlertCircle, Sparkles } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { authApi } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 import { Button, Card, Input } from '../../components/ui/Primitives';
@@ -53,11 +53,15 @@ export function ResetPasswordPage() {
     <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950 px-4 py-12">
       <div className="w-full max-w-md">
         <div className="text-center mb-6">
-          <Link to="/" className="inline-flex items-center gap-2 mb-3">
-            <div className="h-9 w-9 rounded-xl bg-brand-600 text-white flex items-center justify-center">
-              <Sparkles className="h-4 w-4" />
-            </div>
-            <span className="text-lg font-semibold">KnowledgeOS</span>
+          <Link to="/" className="inline-flex items-center gap-2.5 mb-3">
+            <img
+              src="/mindmap-logo.png"
+              alt="MindMap logo"
+              className="h-9 w-9 rounded-xl object-cover shadow-sm shrink-0"
+            />
+            <span className="font-display text-lg font-bold tracking-tight">
+              Mind<span className="kos-highlight ml-0.5 !px-1.5 !py-0">Map</span>
+            </span>
           </Link>
           <h1 className="text-2xl font-semibold">Set a new password</h1>
         </div>

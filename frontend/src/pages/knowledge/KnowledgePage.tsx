@@ -32,7 +32,6 @@ import {
   EmptyState,
   Input,
   Modal,
-  PageHeader,
   Skeleton,
 } from '../../components/ui/Primitives';
 import { MarkdownView } from '../../components/common/MarkdownView';
@@ -279,33 +278,76 @@ export function KnowledgePage() {
     uploadMutation.mutate(Array.from(files));
   };
 
+  const totalPages = useMemo(
+    () => documents.reduce((sum, d) => sum + (d.pageCount || 0), 0),
+    [documents]
+  );
+  const totalChunks = useMemo(
+    () => documents.reduce((sum, d) => sum + (d.chunkCount || 0), 0),
+    [documents]
+  );
+  const summarizedCount = useMemo(
+    () => documents.filter((d) => Object.keys(d.summaries ?? {}).length > 0).length,
+    [documents]
+  );
+
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="My Knowledge"
-        description="Upload, organize, preview, summarize, and index PDF, DOCX, TXT, and Markdown files."
-        actions={
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={documents.filter((d) => d.status === 'Completed').length < 2}
-            onClick={() => {
-              setCompareResult(null);
-              setCompareOpen(true);
-            }}
-          >
-            <GitCompare className="h-4 w-4" />
-            Compare Docs
-          </Button>
-        }
-      />
+      {/* Daybreak Deep-Navy Editorial Hero Banner */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#10182b] via-[#172b59] to-[#2647ab] text-white p-6 sm:p-8 shadow-soft border border-[#315fe8]/30">
+        <div className="pointer-events-none absolute -top-20 -right-16 h-64 w-64 rounded-full bg-[#ffd84d]/15 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 left-12 h-52 w-52 rounded-full bg-[#315fe8]/35 blur-3xl" />
 
-      {/* Upload Dropzone */}
-      <Card
-        className={`p-6 border-2 border-dashed transition-colors ${
+        <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight leading-[1.22]">
+            My <span className="kos-highlight">Knowledge</span>
+          </h1>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="grid grid-cols-3 gap-2.5 text-center">
+              <div className="rounded-2xl border border-white/15 bg-white/10 backdrop-blur-sm px-4 py-2.5">
+                <div className="font-mono text-lg font-bold text-[#ffd84d] tabular-nums">
+                  {documents.length}
+                </div>
+                <div className="text-[10px] uppercase tracking-wider text-[#cbd5e1]">Docs</div>
+              </div>
+              <div className="rounded-2xl border border-white/15 bg-white/10 backdrop-blur-sm px-4 py-2.5">
+                <div className="font-mono text-lg font-bold text-white tabular-nums">
+                  {totalPages}
+                </div>
+                <div className="text-[10px] uppercase tracking-wider text-[#cbd5e1]">Pages</div>
+              </div>
+              <div className="rounded-2xl border border-white/15 bg-white/10 backdrop-blur-sm px-4 py-2.5">
+                <div className="font-mono text-lg font-bold text-white tabular-nums">
+                  {summarizedCount}
+                </div>
+                <div className="text-[10px] uppercase tracking-wider text-[#cbd5e1]">Notes</div>
+              </div>
+            </div>
+
+            <Button
+              variant="highlight"
+              size="md"
+              disabled={documents.filter((d) => d.status === 'Completed').length < 2}
+              onClick={() => {
+                setCompareResult(null);
+                setCompareOpen(true);
+              }}
+            >
+              <GitCompare className="h-4 w-4" />
+              Compare Docs
+            </Button>
+          </div>
+        </div>
+        <div className="sr-only">{totalChunks} chunks indexed</div>
+      </div>
+
+      {/* Tactile Upload Studio */}
+      <div
+        className={`rounded-2xl p-6 border-2 border-dashed transition-all ${
           isDragging
-            ? 'border-brand-500 bg-brand-50/40 dark:bg-brand-950/30'
-            : 'border-slate-200 dark:border-slate-800'
+            ? 'border-[#315fe8] bg-[#eef3ff] dark:bg-[#172b59]/50 scale-[1.005]'
+            : 'border-[#315fe8]/35 bg-[#eef3ff]/45 dark:bg-[#172b59]/20 hover:border-[#315fe8]/60'
         }`}
         onDragOver={(e) => {
           e.preventDefault();
@@ -318,38 +360,35 @@ export function KnowledgePage() {
           handleFiles(e.dataTransfer.files);
         }}
       >
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-5">
           <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
+            <label className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-[#172b59] dark:text-[#cbd5e1] mb-1.5">
               Collection
             </label>
             <Input value={collection} onChange={(e) => setCollection(e.target.value)} placeholder="e.g. Machine Learning" />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
+            <label className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-[#172b59] dark:text-[#cbd5e1] mb-1.5">
               Folder
             </label>
             <Input value={folder} onChange={(e) => setFolder(e.target.value)} placeholder="e.g. Week 1" />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
+            <label className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-[#172b59] dark:text-[#cbd5e1] mb-1.5">
               Tags (comma-separated)
             </label>
             <Input value={tagsInput} onChange={(e) => setTagsInput(e.target.value)} placeholder="rag, notes, exam" />
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-brand-50 dark:bg-brand-950/70 text-brand-600 dark:text-brand-400 flex items-center justify-center shrink-0">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-3 border-t border-[#315fe8]/15">
+          <div className="flex items-center gap-3.5">
+            <div className="h-11 w-11 rounded-2xl bg-[#315fe8] text-white flex items-center justify-center shrink-0 shadow-sm ring-4 ring-[#ffd84d]/55">
               <Upload className="h-5 w-5" />
             </div>
             <div>
-              <div className="text-sm font-medium">
+              <div className="font-display text-base font-bold text-[var(--kos-text)]">
                 Drag and drop files here, or browse from your computer
-              </div>
-              <div className="text-xs text-slate-500">
-                Supports PDF, DOCX, TXT, MD, JPG, PNG, and WEBP (max 15 MB each; images analyzed with Gemini OCR)
               </div>
             </div>
           </div>
@@ -367,6 +406,7 @@ export function KnowledgePage() {
               }}
             />
             <Button
+              size="md"
               isLoading={uploadMutation.isPending}
               onClick={() => fileInputRef.current?.click()}
             >
@@ -375,23 +415,23 @@ export function KnowledgePage() {
             </Button>
           </div>
         </div>
-      </Card>
+      </div>
 
       {/* Filters */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="h-4 w-4 text-slate-400 absolute left-3 top-2.5" />
+          <Search className="h-4 w-4 text-[#315fe8] absolute left-3.5 top-3" />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filter documents by title, filename, or tag..."
-            className="pl-9"
+            className="pl-10"
           />
         </div>
         <select
           value={collectionFilter}
           onChange={(e) => setCollectionFilter(e.target.value)}
-          className="h-9 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm"
+          className="h-10 rounded-xl border border-[var(--kos-border)] bg-[var(--kos-surface)] px-3.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#315fe8]/30 focus:border-[#315fe8] transition-colors"
         >
           {collections.map((c) => (
             <option key={c} value={c}>
@@ -402,7 +442,7 @@ export function KnowledgePage() {
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="h-9 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm"
+          className="h-10 rounded-xl border border-[var(--kos-border)] bg-[var(--kos-surface)] px-3.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#315fe8]/30 focus:border-[#315fe8] transition-colors"
         >
           {['All', 'Completed', 'Processing', 'Uploaded', 'Failed'].map((s) => (
             <option key={s} value={s}>
@@ -415,7 +455,7 @@ export function KnowledgePage() {
           onChange={(e) =>
             setSortBy(e.target.value as 'newest' | 'oldest' | 'title' | 'size' | 'pages')
           }
-          className="h-9 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm"
+          className="h-10 rounded-xl border border-[var(--kos-border)] bg-[var(--kos-surface)] px-3.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#315fe8]/30 focus:border-[#315fe8] transition-colors"
           aria-label="Sort documents"
         >
           <option value="newest">Sort: Newest</option>
@@ -440,58 +480,79 @@ export function KnowledgePage() {
           description="Upload documents above or adjust your search and collection filters."
         />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {filtered.map((doc) => (
-            <Card key={doc.id} className="p-5 flex flex-col justify-between gap-4">
-              <div>
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <h3 className="font-semibold text-sm truncate">{doc.title}</h3>
-                    <p className="text-xs text-slate-500 truncate mt-0.5">
-                      {doc.originalName} &middot; {formatBytes(doc.sizeBytes)} &middot;{' '}
-                      {formatDate(doc.createdAt)}
-                    </p>
-                  </div>
-                  <Badge
-                    variant={
-                      doc.status === 'Completed'
-                        ? 'success'
-                        : doc.status === 'Failed'
-                        ? 'danger'
-                        : 'warning'
-                    }
-                  >
-                    {doc.status}
-                  </Badge>
-                </div>
-
-                {doc.errorMessage && (
-                  <p className="text-xs text-rose-600 mt-2">{doc.errorMessage}</p>
-                )}
-
-                <div className="flex flex-wrap items-center gap-1.5 mt-3">
-                  <Badge variant="brand">
-                    <Folder className="h-3 w-3 mr-1" />
-                    {doc.collection} / {doc.folder}
-                  </Badge>
-                  <Badge>{doc.pageCount} pages</Badge>
-                  <Badge>{doc.chunkCount} chunks</Badge>
-                  {doc.tags.map((tag) => (
-                    <Badge key={tag}>
-                      <Tag className="h-3 w-3 mr-1" />
-                      {tag}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {filtered.map((doc) => {
+            const summaryCount = Object.keys(doc.summaries ?? {}).length;
+            const extLabel = doc.extension.replace('.', '').toUpperCase() || 'DOC';
+            return (
+              <Card
+                key={doc.id}
+                className="group relative overflow-hidden p-5 flex flex-col justify-between gap-4 border-t-[3px] border-t-[#315fe8] hover:-translate-y-0.5 hover:border-[#315fe8] hover:shadow-lift"
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-start gap-3 min-w-0">
+                      <div className="h-10 w-10 rounded-xl bg-[#10182b] text-[#ffd84d] dark:bg-[#172b59] flex flex-col items-center justify-center shrink-0 font-mono text-[10px] font-bold tracking-tight ring-2 ring-[#315fe8]/25">
+                        {extLabel.slice(0, 4)}
+                      </div>
+                      <div className="min-w-0">
+                        <h3 className="font-display font-bold text-base text-[var(--kos-text)] truncate group-hover:text-[#315fe8] transition-colors">
+                          {doc.title}
+                        </h3>
+                        <p className="text-xs text-[var(--kos-muted)] truncate mt-0.5">
+                          {doc.originalName} &middot; {formatBytes(doc.sizeBytes)} &middot;{' '}
+                          {formatDate(doc.createdAt)}
+                        </p>
+                      </div>
+                    </div>
+                    <Badge
+                      variant={
+                        doc.status === 'Completed'
+                          ? 'success'
+                          : doc.status === 'Failed'
+                          ? 'danger'
+                          : 'warning'
+                      }
+                    >
+                      {doc.status}
                     </Badge>
-                  ))}
+                  </div>
+
+                  {doc.errorMessage && (
+                    <p className="text-xs text-rose-600 mt-2">{doc.errorMessage}</p>
+                  )}
+
+                  <div className="flex flex-wrap items-center gap-1.5 mt-3.5">
+                    <Badge variant="brand">
+                      <Folder className="h-3 w-3 mr-1" />
+                      {doc.collection} / {doc.folder}
+                    </Badge>
+                    <Badge>
+                      {doc.pageCount} {doc.pageCount === 1 ? 'page' : 'pages'}
+                    </Badge>
+                    <Badge>{doc.chunkCount} chunks</Badge>
+                    {summaryCount > 0 && (
+                      <Badge variant="yellow">
+                        <Sparkles className="h-3 w-3 mr-1" />
+                        {summaryCount} {summaryCount === 1 ? 'summary' : 'summaries'}
+                      </Badge>
+                    )}
+                    {doc.tags.map((tag) => (
+                      <Badge key={tag}>
+                        <Tag className="h-3 w-3 mr-1" />
+                        {tag}
+                      </Badge>
+                    ))}
+                  </div>
+
+                  {doc.extractedTextPreview && (
+                    <p className="text-xs text-[var(--kos-muted)] mt-3 line-clamp-2 leading-relaxed">
+                      {doc.extractedTextPreview}
+                    </p>
+                  )}
                 </div>
 
-                {doc.extractedTextPreview && (
-                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-3 line-clamp-2">
-                    {doc.extractedTextPreview}
-                  </p>
-                )}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-[var(--kos-border)]">
                 <Button
                   size="sm"
                   variant="outline"
@@ -575,7 +636,8 @@ export function KnowledgePage() {
                 </Button>
               </div>
             </Card>
-          ))}
+            );
+          })}
         </div>
       )}
 
@@ -656,8 +718,8 @@ export function KnowledgePage() {
                   }
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                     modalTab === t.id
-                      ? 'bg-[var(--kos-accent)] text-slate-950'
-                      : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                      ? 'bg-[#315fe8] text-white font-semibold ring-2 ring-[#ffd84d]/70'
+                      : 'text-[var(--kos-muted)] hover:bg-[#eef3ff] dark:hover:bg-[#172b59]/50 hover:text-[var(--kos-text)]'
                   }`}
                 >
                   {t.label}

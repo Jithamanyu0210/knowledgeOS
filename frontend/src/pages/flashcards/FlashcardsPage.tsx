@@ -241,18 +241,22 @@ export function FlashcardsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Flashcards"
+        title="Flashcard Studio"
         description="Active recall study deck, comprehensive AI generation, and Last-Minute Notes."
+        stats={[
+          { label: 'Cards', value: allCards.length, highlight: true },
+          { label: 'Docs', value: completedDocs.length },
+        ]}
         actions={
           <>
-            <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-700 p-0.5 bg-white dark:bg-slate-900">
+            <div className="inline-flex rounded-full border border-white/20 p-0.5 bg-white/10 backdrop-blur-sm">
               <button
                 type="button"
                 onClick={() => setTab('deck')}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
+                className={`px-3.5 py-1.5 text-xs font-semibold rounded-full transition-colors ${
                   tab === 'deck'
-                    ? 'bg-brand-600 text-white'
-                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                    ? 'bg-[#ffd84d] text-[#10182b]'
+                    : 'text-white hover:bg-white/10'
                 }`}
               >
                 Study Deck ({allCards.length})
@@ -260,10 +264,10 @@ export function FlashcardsPage() {
               <button
                 type="button"
                 onClick={() => setTab('notes')}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
+                className={`px-3.5 py-1.5 text-xs font-semibold rounded-full transition-colors ${
                   tab === 'notes'
-                    ? 'bg-brand-600 text-white'
-                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                    ? 'bg-[#ffd84d] text-[#10182b]'
+                    : 'text-white hover:bg-white/10'
                 }`}
               >
                 Last-Minute Notes ({lastMinuteNotes.length})
@@ -272,11 +276,17 @@ export function FlashcardsPage() {
 
             {tab === 'deck' && (
               <>
-                <Button variant="outline" size="sm" onClick={() => setAiOpen(true)}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="bg-white/10 border-white/25 text-white hover:bg-white/20 hover:border-[#ffd84d]/70"
+                  onClick={() => setAiOpen(true)}
+                >
                   <Sparkles className="h-4 w-4" />
                   AI Generate
                 </Button>
                 <Button
+                  variant="highlight"
                   size="sm"
                   onClick={() => {
                     setFront('');

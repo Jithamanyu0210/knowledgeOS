@@ -136,27 +136,30 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* Row 1: Welcome Header & Quick Actions */}
+      {/* Row 1: Daybreak Deep-Navy Welcome Hero & Quick Actions */}
       <motion.div
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25 }}
       >
-        <Card className="p-6 flex flex-col gap-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <div className="text-xs font-medium text-[var(--kos-muted)]">{dateLabel}</div>
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--kos-text)] mt-0.5">
-                {getGreeting()}, {user?.name || 'Learner'}!
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#10182b] via-[#172b59] to-[#2647ab] text-white p-6 sm:p-8 shadow-soft border border-[#315fe8]/30 flex flex-col gap-6">
+          <div className="pointer-events-none absolute -top-20 -right-16 h-64 w-64 rounded-full bg-[#ffd84d]/18 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 left-12 h-52 w-52 rounded-full bg-[#315fe8]/35 blur-3xl" />
+
+          <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1.5">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#ffd84d]/40 bg-white/10 px-3 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#ffd84d]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#ffd84d]" />
+                {dateLabel}
+              </div>
+              <h1 className="font-display text-2xl sm:text-4xl font-bold tracking-tight leading-[1.24] mt-1">
+                {getGreeting()}, <span className="kos-highlight">{user?.name || 'Learner'}</span>!
               </h1>
-              <p className="text-sm text-[var(--kos-muted)] mt-1">
-                Ready to expand your knowledge today?
-              </p>
             </div>
             {g && (
               <div className="flex items-center gap-2">
-                <Link to="/badges">
-                  <Badge variant="brand" className="px-3 py-1">
+                <Link to="/profile?tab=progress&section=badges">
+                  <Badge variant="yellow" className="px-3.5 py-1.5 shadow-sm">
                     {g.badges.filter((b) => b.unlocked).length} / {g.badges.length} Badges
                   </Badge>
                 </Link>
@@ -164,12 +167,20 @@ export function DashboardPage() {
             )}
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="relative flex flex-wrap gap-2">
             {quickActions.map((act) => {
               const Icon = act.icon;
               return (
                 <Link key={act.label} to={act.to}>
-                  <Button variant={act.primary ? 'primary' : 'outline'} size="sm">
+                  <Button
+                    variant={act.primary ? 'highlight' : 'outline'}
+                    size="sm"
+                    className={
+                      act.primary
+                        ? ''
+                        : 'bg-white/10 border-white/25 text-white hover:bg-white/20 hover:border-[#ffd84d]/70'
+                    }
+                  >
                     <Icon className="h-3.5 w-3.5" />
                     {act.label}
                   </Button>
@@ -177,14 +188,14 @@ export function DashboardPage() {
               );
             })}
           </div>
-        </Card>
+        </div>
       </motion.div>
 
       {/* Real Actionable Alerts (only shown when applicable) */}
       {(overdueTasks.length > 0 || (data.dueReassessments?.length ?? 0) > 0) && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {overdueTasks.length > 0 && (
-            <Card className="p-4 border-[#ff5722]/40 bg-[#ff5722]/10 flex items-center justify-between gap-3">
+            <Card className="p-4 border-rose-500/35 bg-rose-500/10 flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <div className="text-sm font-semibold">
                   {overdueTasks.length} overdue revision task{overdueTasks.length === 1 ? '' : 's'}
@@ -193,8 +204,8 @@ export function DashboardPage() {
                   Catch up: <strong>{overdueTasks[0].title}</strong>
                 </div>
               </div>
-              <Link to="/revision">
-                <Button size="sm" variant="danger">
+              <Link to="/revision" className="shrink-0">
+                <Button size="sm" variant="danger" className="whitespace-nowrap">
                   Catch Up <ArrowRight className="h-3.5 w-3.5" />
                 </Button>
               </Link>
@@ -232,7 +243,7 @@ export function DashboardPage() {
       {/* Row 2: Four Learning Overview Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Link to="/knowledge">
-          <Card className="p-5 h-full hover:border-[#d9ff43] transition-colors">
+          <Card className="p-5 h-full hover:border-[#315fe8] hover:-translate-y-0.5 transition-all">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-medium text-[var(--kos-muted)]">Total Knowledge</span>
               <div className="h-9 w-9 rounded-xl bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 flex items-center justify-center">
@@ -243,13 +254,14 @@ export function DashboardPage() {
               {data.totals.documents + data.totals.notes}
             </div>
             <div className="text-xs text-[var(--kos-muted)] mt-1">
-              {data.totals.documents} docs · {data.totals.notes} notes
+              {data.totals.documents} {data.totals.documents === 1 ? 'doc' : 'docs'} ·{' '}
+              {data.totals.notes} {data.totals.notes === 1 ? 'note' : 'notes'}
             </div>
           </Card>
         </Link>
 
         <Link to="/mastery">
-          <Card className="p-5 h-full hover:border-[#d9ff43] transition-colors">
+          <Card className="p-5 h-full hover:border-[#315fe8] hover:-translate-y-0.5 transition-all">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-medium text-[var(--kos-muted)]">Learning Progress</span>
               <div className="h-9 w-9 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 flex items-center justify-center">
@@ -267,7 +279,7 @@ export function DashboardPage() {
         </Link>
 
         <Link to="/xp">
-          <Card className="p-5 h-full hover:border-[#d9ff43] transition-colors">
+          <Card className="p-5 h-full hover:border-[#315fe8] hover:-translate-y-0.5 transition-all">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-medium text-[var(--kos-muted)]">Learning Streak</span>
               <div className="h-9 w-9 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-300 flex items-center justify-center">
@@ -283,11 +295,11 @@ export function DashboardPage() {
           </Card>
         </Link>
 
-        <Link to="/levels">
-          <Card className="p-5 h-full hover:border-[#d9ff43] transition-colors">
+        <Link to="/profile?tab=progress&section=levels">
+          <Card className="p-5 h-full hover:border-[#315fe8] hover:-translate-y-0.5 transition-all">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-medium text-[var(--kos-muted)]">XP &amp; Level</span>
-              <div className="h-9 w-9 rounded-xl bg-[#d9ff43] text-[#0a0a0a] flex items-center justify-center">
+              <div className="h-9 w-9 rounded-xl bg-[#ffd84d] text-[#10182b] flex items-center justify-center ring-2 ring-[#315fe8]/30">
                 <Trophy className="h-4 w-4" />
               </div>
             </div>
@@ -299,7 +311,7 @@ export function DashboardPage() {
             </div>
             <div className="h-1.5 rounded-full bg-neutral-200 dark:bg-neutral-800 mt-2 overflow-hidden">
               <div
-                className="h-full rounded-full bg-[#d9ff43] transition-all"
+                className="h-full rounded-full bg-[#315fe8] transition-all"
                 style={{ width: `${levelPct}%` }}
               />
             </div>
@@ -344,8 +356,8 @@ export function DashboardPage() {
                     fontSize: '12px',
                   }}
                 />
-                <Bar dataKey="activities" name="Events" fill="#d9ff43" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="quizzes" name="Quizzes" fill="#ff5722" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="activities" name="Events" fill="#315fe8" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="quizzes" name="Quizzes" fill="#ffd84d" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -371,7 +383,7 @@ export function DashboardPage() {
             </div>
             <div className="h-1.5 rounded-full bg-neutral-200 dark:bg-neutral-800 overflow-hidden">
               <div
-                className="h-full rounded-full bg-[#d9ff43] transition-all"
+                className="h-full rounded-full bg-[#315fe8] transition-all"
                 style={{ width: `${todayCompletionPct}%` }}
               />
             </div>
@@ -418,12 +430,17 @@ export function DashboardPage() {
       {/* Row 4: Continue Learning & Knowledge Overview */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <Card className="p-5 lg:col-span-7 space-y-4">
-          <h2 className="text-sm font-semibold">Continue Learning</h2>
+          <div className="flex items-center gap-2.5">
+            <div className="h-8 w-8 rounded-xl bg-[#315fe8] text-white flex items-center justify-center ring-2 ring-[#ffd84d]/50">
+              <Compass className="h-4 w-4" />
+            </div>
+            <h2 className="font-display text-base font-bold">Continue Learning</h2>
+          </div>
 
           {activeRoadmap && (
             <Link
               to="/roadmap"
-              className="block p-3.5 rounded-xl border border-[#d9ff43]/50 bg-[#d9ff43]/10 hover:border-[#d9ff43] transition-colors"
+              className="block p-3.5 rounded-xl border border-[#315fe8]/30 bg-[#eef3ff]/70 dark:bg-[#172b59]/40 hover:border-[#315fe8] transition-colors"
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
@@ -434,7 +451,7 @@ export function DashboardPage() {
               </div>
               <div className="h-1.5 rounded-full bg-neutral-200 dark:bg-neutral-800 mt-2 overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-[#d9ff43]"
+                  className="h-full rounded-full bg-[#ffd84d]"
                   style={{ width: `${roadmapPct}%` }}
                 />
               </div>
@@ -446,14 +463,18 @@ export function DashboardPage() {
               <Link
                 key={conv.id}
                 to={`/assistant?id=${conv.id}`}
-                className="p-3 rounded-xl border border-[var(--kos-border)] hover:border-[#d9ff43] transition-colors"
+                className="group p-3.5 rounded-xl border border-[var(--kos-border)] bg-[var(--kos-surface-muted)]/45 hover:bg-[#eef3ff]/65 dark:hover:bg-[#172b59]/35 hover:border-[#315fe8] transition-all flex items-start gap-3"
               >
-                <div className="flex items-center gap-2 text-xs font-semibold truncate">
-                  <MessageSquare className="h-3.5 w-3.5 shrink-0 text-brand-600 dark:text-brand-300" />
-                  <span className="truncate">{conv.title}</span>
+                <div className="h-9 w-9 rounded-xl bg-[#315fe8] text-white flex items-center justify-center shrink-0 ring-2 ring-[#ffd84d]/50">
+                  <MessageSquare className="h-4 w-4" />
                 </div>
-                <div className="text-[11px] text-[var(--kos-muted)] mt-1">
-                  {conv.messages.length} messages · {formatRelativeTime(conv.updatedAt)}
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold truncate group-hover:text-[#315fe8] transition-colors">
+                    {conv.title}
+                  </div>
+                  <div className="font-mono text-[11px] text-[var(--kos-muted)] mt-1">
+                    {conv.messages.length} msg · {formatRelativeTime(conv.updatedAt)}
+                  </div>
                 </div>
               </Link>
             ))}
@@ -462,14 +483,18 @@ export function DashboardPage() {
               <Link
                 key={doc.id}
                 to="/knowledge"
-                className="p-3 rounded-xl border border-[var(--kos-border)] hover:border-[#d9ff43] transition-colors"
+                className="group p-3.5 rounded-xl border border-[var(--kos-border)] bg-[var(--kos-surface-muted)]/45 hover:bg-[#eef3ff]/65 dark:hover:bg-[#172b59]/35 hover:border-[#315fe8] transition-all flex items-start gap-3"
               >
-                <div className="flex items-center gap-2 text-xs font-semibold truncate">
-                  <BookOpen className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
-                  <span className="truncate">{doc.title}</span>
+                <div className="h-9 w-9 rounded-xl bg-[#10182b] text-[#ffd84d] dark:bg-[#172b59] flex items-center justify-center shrink-0 font-mono text-[10px] font-bold ring-2 ring-[#315fe8]/30">
+                  {(doc.extension || '.doc').replace('.', '').toUpperCase().slice(0, 4)}
                 </div>
-                <div className="text-[11px] text-[var(--kos-muted)] mt-1">
-                  {doc.pageCount} pages · {doc.chunkCount} chunks
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold truncate group-hover:text-[#315fe8] transition-colors">
+                    {doc.title}
+                  </div>
+                  <div className="font-mono text-[11px] text-[var(--kos-muted)] mt-1">
+                    {doc.pageCount} {doc.pageCount === 1 ? 'page' : 'pages'} · {doc.chunkCount} chunks
+                  </div>
                 </div>
               </Link>
             ))}
@@ -488,23 +513,35 @@ export function DashboardPage() {
 
         <Card className="p-5 lg:col-span-5 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold">Knowledge Overview</h2>
-            <Link to="/knowledge" className="text-xs font-medium hover:underline">
-              View All
+            <h2 className="font-display text-base font-bold">Knowledge Overview</h2>
+            <Link to="/knowledge" className="text-xs font-semibold text-[#315fe8] dark:text-[#ffd84d] hover:underline inline-flex items-center gap-1">
+              View All <ArrowRight className="h-3 w-3" />
             </Link>
           </div>
           <div className="grid grid-cols-3 gap-2.5 text-center">
-            <div className="p-3 rounded-xl border border-[var(--kos-border)]">
-              <div className="text-lg font-bold">{data.totals.documents}</div>
-              <div className="text-[11px] text-[var(--kos-muted)]">Docs</div>
+            <div className="p-3 rounded-2xl bg-gradient-to-br from-[#10182b] to-[#172b59] text-white border border-[#315fe8]/30">
+              <div className="font-mono text-xl font-bold text-[#ffd84d] tabular-nums">
+                {data.totals.documents}
+              </div>
+              <div className="text-[10px] uppercase tracking-wider text-[#cbd5e1] mt-0.5">
+                {data.totals.documents === 1 ? 'Doc' : 'Docs'}
+              </div>
             </div>
-            <div className="p-3 rounded-xl border border-[var(--kos-border)]">
-              <div className="text-lg font-bold">{data.totals.notes}</div>
-              <div className="text-[11px] text-[var(--kos-muted)]">Notes</div>
+            <div className="p-3 rounded-2xl bg-[#eef3ff] dark:bg-[#172b59]/60 border border-[#315fe8]/25">
+              <div className="font-mono text-xl font-bold text-[#172b59] dark:text-white tabular-nums">
+                {data.totals.notes}
+              </div>
+              <div className="text-[10px] uppercase tracking-wider text-[var(--kos-muted)] mt-0.5">
+                {data.totals.notes === 1 ? 'Note' : 'Notes'}
+              </div>
             </div>
-            <div className="p-3 rounded-xl border border-[var(--kos-border)]">
-              <div className="text-lg font-bold">{data.totals.concepts}</div>
-              <div className="text-[11px] text-[var(--kos-muted)]">Concepts</div>
+            <div className="p-3 rounded-2xl bg-[#fff2b8]/70 dark:bg-[#ffd84d]/15 border border-[#ffd84d]/70">
+              <div className="font-mono text-xl font-bold text-[#10182b] dark:text-[#ffd84d] tabular-nums">
+                {data.totals.concepts}
+              </div>
+              <div className="text-[10px] uppercase tracking-wider text-[#172b59] dark:text-[#fff2b8] mt-0.5">
+                Concepts
+              </div>
             </div>
           </div>
 
@@ -513,10 +550,12 @@ export function DashboardPage() {
               {data.recentDocuments.slice(0, 3).map((doc) => (
                 <div
                   key={doc.id}
-                  className="p-2.5 rounded-xl border border-[var(--kos-border)] flex items-center justify-between gap-2 text-xs"
+                  className="p-2.5 rounded-xl border border-[var(--kos-border)] bg-[var(--kos-surface-muted)]/35 hover:border-[#315fe8] flex items-center justify-between gap-2 text-xs transition-colors"
                 >
-                  <div className="flex items-center gap-2 min-w-0">
-                    <Network className="h-3.5 w-3.5 text-brand-600 dark:text-brand-300 shrink-0" />
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="h-7 w-7 rounded-lg bg-[#315fe8]/12 text-[#315fe8] dark:bg-[#315fe8]/25 dark:text-[#93b1ff] flex items-center justify-center shrink-0">
+                      <Network className="h-3.5 w-3.5" />
+                    </div>
                     <span className="truncate font-medium">{doc.title}</span>
                   </div>
                   <Badge variant={doc.status === 'Completed' ? 'success' : 'warning'}>
@@ -534,12 +573,14 @@ export function DashboardPage() {
       {/* Row 6: Recent Activity */}
       <Card className="p-5">
         <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2">
-            <History className="h-4 w-4 text-brand-600 dark:text-brand-300" />
-            <h2 className="text-sm font-semibold">Recent Activity</h2>
+          <div className="flex items-center gap-2.5">
+            <div className="h-8 w-8 rounded-xl bg-[#10182b] text-[#ffd84d] flex items-center justify-center">
+              <History className="h-4 w-4" />
+            </div>
+            <h2 className="font-display text-base font-bold">Recent Activity</h2>
           </div>
-          <Link to="/timeline" className="text-xs font-medium hover:underline">
-            View All
+          <Link to="/timeline" className="text-xs font-semibold text-[#315fe8] dark:text-[#ffd84d] hover:underline inline-flex items-center gap-1">
+            View All <ArrowRight className="h-3 w-3" />
           </Link>
         </div>
         {data.recentActivity.length === 0 ? (
@@ -549,10 +590,13 @@ export function DashboardPage() {
             {data.recentActivity.slice(0, 6).map((act) => (
               <div
                 key={act.id}
-                className="p-3 rounded-xl border border-[var(--kos-border)] flex items-center justify-between gap-2 text-xs"
+                className="p-3 rounded-xl border border-[var(--kos-border)] bg-[var(--kos-surface-muted)]/40 hover:border-[#315fe8] hover:bg-[#eef3ff]/60 dark:hover:bg-[#172b59]/35 flex items-center justify-between gap-3 text-xs transition-all"
               >
-                <span className="truncate font-medium">{act.title}</span>
-                <span className="text-[11px] text-[var(--kos-muted)] shrink-0">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="h-2 w-2 rounded-full bg-[#315fe8] ring-4 ring-[#ffd84d]/40 shrink-0" />
+                  <span className="truncate font-medium">{act.title}</span>
+                </div>
+                <span className="font-mono text-[10px] px-2 py-0.5 rounded-full bg-[var(--kos-surface)] border border-[var(--kos-border)] text-[var(--kos-muted)] shrink-0">
                   {formatRelativeTime(act.createdAt)}
                 </span>
               </div>

@@ -637,7 +637,11 @@ export const revisionApi = {
 
 export const analyticsApi = {
   async overview(): Promise<AnalyticsOverview> {
-    const res = await apiClient.get<ApiEnvelope<AnalyticsOverview>>('/analytics/overview');
+    const tz =
+      typeof Intl !== 'undefined' ? Intl.DateTimeFormat().resolvedOptions().timeZone : undefined;
+    const res = await apiClient.get<ApiEnvelope<AnalyticsOverview>>('/analytics/overview', {
+      params: tz ? { tz } : undefined,
+    });
     return res.data.data;
   },
 };

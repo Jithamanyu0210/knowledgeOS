@@ -21,7 +21,6 @@ import {
   Network,
   Search,
   Settings,
-  Sparkles,
   StickyNote,
   Sun,
   Timer,
@@ -63,10 +62,10 @@ const navGroups = [
   {
     label: 'Learning Experience',
     items: [
-      { to: '/timeline', label: 'Learning Journey Timeline', icon: History },
-      { to: '/assistant?feature=voice', label: 'Voice-Based AI Learning', icon: Mic },
-      { to: '/focus', label: 'Focus & Study Mode', icon: Timer },
-      { to: '/mastery', label: 'Knowledge Mastery Map', icon: MapIcon },
+      { to: '/timeline', label: 'Learning Journey', icon: History },
+      { to: '/assistant?feature=voice', label: 'Voice AI Learning', icon: Mic },
+      { to: '/focus', label: 'Focus Mode', icon: Timer },
+      { to: '/mastery', label: 'Mastery Map', icon: MapIcon },
     ],
   },
   {
@@ -104,13 +103,15 @@ export function AppLayout() {
 
   const sidebarContent = (
     <div className="flex flex-col h-full">
-      <div className="h-16 px-5 flex items-center gap-2.5 border-b border-slate-200/80 dark:border-slate-800">
-        <div className="h-8 w-8 rounded-xl bg-[#d9ff43] text-[#0a0a0a] flex items-center justify-center shadow-sm">
-          <Sparkles className="h-4 w-4" />
-        </div>
+      <div className="h-16 px-5 flex items-center gap-2.5 border-b border-[var(--kos-border)]">
+        <img
+          src="/mindmap-logo.png"
+          alt="MindMap logo"
+          className="h-9 w-9 rounded-xl object-cover shadow-sm shrink-0"
+        />
         <div className="leading-tight">
-          <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-            KnowledgeOS
+          <div className="font-display text-base font-bold tracking-tight text-[var(--kos-text)]">
+            Mind<span className="kos-highlight ml-0.5 !px-1.5 !py-0">Map</span>
           </div>
         </div>
       </div>
@@ -133,10 +134,8 @@ export function AppLayout() {
             };
 
             const headerStyles = isLearningExperience
-              ? 'border border-brand-200 dark:border-brand-800/80 bg-brand-50/70 dark:bg-brand-950/40 text-brand-700 dark:text-brand-300 hover:bg-brand-100/70 dark:hover:bg-brand-900/50'
-              : isActiveLearning
-              ? 'border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
-              : 'border border-slate-200/70 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 text-slate-600 dark:text-slate-300 hover:bg-slate-100/70 dark:hover:bg-slate-800/70';
+              ? 'border border-[#315fe8]/25 bg-[#eef3ff] dark:bg-[#172b59]/60 text-[#172b59] dark:text-[#fff2b8] hover:bg-[#dce6ff] dark:hover:bg-[#172b59]'
+              : 'border border-[var(--kos-border)] bg-[var(--kos-surface-muted)]/70 text-[var(--kos-text)] hover:bg-[#eef3ff] dark:hover:bg-[#222838]';
 
             return (
               <div key={group.label}>
@@ -174,10 +173,10 @@ export function AppLayout() {
                           onClick={() => setMobileOpen(false)}
                           className={({ isActive }) =>
                             cn(
-                              'flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors',
+                              'flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition-all duration-150',
                               isActive
-                                ? 'bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300'
-                                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-slate-100'
+                                ? 'bg-[#315fe8] text-white font-semibold shadow-sm border-l-4 border-[#ffd84d]'
+                                : 'text-[var(--kos-muted)] hover:bg-[#eef3ff]/70 dark:hover:bg-[#172b59]/45 hover:text-[#10182b] dark:hover:text-white'
                             )
                           }
                         >
@@ -214,10 +213,10 @@ export function AppLayout() {
                     onClick={() => setMobileOpen(false)}
                     className={({ isActive }) =>
                       cn(
-                        'flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors',
+                        'flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition-all duration-150',
                         isActive
-                          ? 'bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300'
-                          : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-slate-100'
+                          ? 'bg-[#315fe8] text-white font-semibold shadow-sm border-l-4 border-[#ffd84d]'
+                          : 'text-[var(--kos-muted)] hover:bg-[#eef3ff]/70 dark:hover:bg-[#172b59]/45 hover:text-[#10182b] dark:hover:text-white'
                       )
                     }
                   >
@@ -275,7 +274,7 @@ export function AppLayout() {
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="flex items-center gap-2.5 w-full max-w-md h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-sm text-slate-400 hover:border-slate-300 dark:hover:border-slate-600 transition-colors"
+              className="flex items-center gap-2.5 w-full max-w-md h-9 px-3.5 rounded-full border border-[var(--kos-border)] bg-[var(--kos-surface)] text-sm text-[var(--kos-muted)] hover:border-[#315fe8]/50 dark:hover:border-[#ffd84d]/60 transition-colors"
             >
               <Search className="h-4 w-4 shrink-0" />
               <span className="truncate">Semantic search across documents & notes...</span>
@@ -303,7 +302,7 @@ export function AppLayout() {
                 onClick={() => setProfileOpen((p) => !p)}
                 className="flex items-center gap-2 h-9 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
               >
-                <div className="h-6 w-6 rounded-full bg-brand-600 text-white text-xs font-semibold flex items-center justify-center">
+                <div className="h-6 w-6 rounded-full bg-[#ffd84d] text-[#10182b] text-xs font-bold flex items-center justify-center ring-2 ring-[#315fe8]/40">
                   {user?.name?.charAt(0).toUpperCase() || 'U'}
                 </div>
                 <span className="hidden sm:block text-sm font-medium text-slate-700 dark:text-slate-200 max-w-[120px] truncate">

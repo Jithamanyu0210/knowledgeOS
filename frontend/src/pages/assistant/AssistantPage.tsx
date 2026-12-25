@@ -227,12 +227,16 @@ export function AssistantPage() {
   return (
     <div className="space-y-4">
       <PageHeader
-        title="AI Knowledge Assistant"
+        title="AI Assistant"
         description="Ask questions grounded in your uploaded documents via local embeddings + Gemini RAG."
+        stats={[
+          { label: 'Chats', value: conversations.length, highlight: true },
+          { label: 'Docs', value: completedDocs.length },
+        ]}
         actions={
           <Button
-            size="sm"
-            variant="outline"
+            size="md"
+            variant="highlight"
             onClick={() => {
               setActiveConvId(undefined);
               setSearchParams({});
@@ -466,8 +470,8 @@ export function AssistantPage() {
                               .exportPdf({
                                 title:
                                   answerMode === 'marks'
-                                    ? `KnowledgeOS Answer (${marks} Marks)`
-                                    : 'KnowledgeOS AI Answer',
+                                    ? `MindMap Answer (${marks} Marks)`
+                                    : 'MindMap AI Answer',
                                 subtitle: activeConversation.title,
                                 content: msg.content,
                               })

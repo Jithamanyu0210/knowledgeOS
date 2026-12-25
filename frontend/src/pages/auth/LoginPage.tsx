@@ -84,15 +84,21 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--kos-bg)] text-[var(--kos-text)]">
+    <div className="relative min-h-screen flex flex-col overflow-hidden bg-gradient-to-br from-[#10182b] via-[#172b59] to-[#2647ab] text-white">
+      <div className="pointer-events-none absolute -top-28 -right-24 h-96 w-96 rounded-full bg-[#ffd84d]/18 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-28 left-16 h-96 w-96 rounded-full bg-[#315fe8]/35 blur-3xl" />
       {/* Top Bar: Branding, Theme Toggle, Sign In & Sign Up */}
-      <header className="sticky top-0 z-20 h-16 border-b border-[var(--kos-border)] bg-[var(--kos-header)] backdrop-blur-md">
+      <header className="relative z-20 h-16 border-b border-white/10 bg-[#10182b]/60 backdrop-blur-md">
         <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-3">
-          <Link to="/login" className="flex items-center gap-2.5">
-            <div className="h-8 w-8 rounded-xl bg-[#d9ff43] text-[#0a0a0a] flex items-center justify-center shadow-sm">
-              <Sparkles className="h-4 w-4" />
-            </div>
-            <span className="text-base font-bold tracking-tight">KnowledgeOS</span>
+          <Link to="/" className="flex items-center gap-2.5">
+            <img
+              src="/mindmap-logo.png"
+              alt="MindMap logo"
+              className="h-9 w-9 rounded-xl object-cover shadow-sm shrink-0"
+            />
+            <span className="font-display text-base font-bold tracking-tight">
+              Mind<span className="kos-highlight ml-0.5 !px-1.5 !py-0">Map</span>
+            </span>
           </Link>
 
           <div className="flex items-center gap-2">
@@ -100,7 +106,7 @@ export function LoginPage() {
               type="button"
               onClick={toggleTheme}
               aria-label="Toggle theme"
-              className="h-9 w-9 rounded-full border border-[var(--kos-border)] bg-[var(--kos-surface)] flex items-center justify-center hover:border-[#d9ff43] transition-colors"
+              className="h-9 w-9 rounded-full border border-white/20 bg-white/10 text-white flex items-center justify-center hover:border-[#ffd84d] transition-colors"
             >
               {resolvedTheme === 'dark' ? (
                 <Sun className="h-4 w-4" />
@@ -109,34 +115,33 @@ export function LoginPage() {
               )}
             </button>
             <Link to="/login">
-              <Button variant="outline" size="sm">
+              <Button
+                variant="outline"
+                size="sm"
+                className="bg-white/10 border-white/25 text-white hover:bg-white/20 hover:border-[#ffd84d]/70"
+              >
                 Sign In
               </Button>
             </Link>
             <Link to="/register">
-              <Button size="sm">Sign Up</Button>
+              <Button variant="highlight" size="sm">
+                Sign Up
+              </Button>
             </Link>
           </div>
         </div>
       </header>
 
       {/* Full-Viewport Split Content */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-10 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-10 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
         {/* Left Info Showcase */}
         <div className="lg:col-span-7 space-y-6">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#d9ff43] text-[#0a0a0a] text-xs font-bold uppercase tracking-wider">
-            <Sparkles className="h-3.5 w-3.5" />
-            AI Knowledge Workspace
-          </div>
-
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.1]">
+          <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight leading-[1.24]">
             Turn scattered study material into{' '}
-            <span className="underline decoration-[#d9ff43] decoration-4 underline-offset-4">
-              connected knowledge.
-            </span>
+            <span className="kos-highlight">connected knowledge.</span>
           </h1>
 
-          <p className="text-sm sm:text-base text-[var(--kos-muted)] max-w-xl leading-relaxed">
+          <p className="text-sm sm:text-base text-[#dbe4f8] max-w-xl leading-relaxed">
             Upload your PDFs, notes, and images. Summarize them into exam-ready study guides, ask
             grounded questions with citations, and master every topic with adaptive quizzes,
             flashcards, and spaced repetition.
@@ -146,17 +151,20 @@ export function LoginPage() {
             {highlights.map((item) => {
               const Icon = item.icon;
               return (
-                <Card key={item.title} className="p-4 flex items-start gap-3">
-                  <div className="h-9 w-9 rounded-xl bg-[#d9ff43] text-[#0a0a0a] flex items-center justify-center shrink-0">
+                <div
+                  key={item.title}
+                  className="rounded-2xl border border-white/15 bg-white/10 backdrop-blur-md p-4 flex items-start gap-3 text-white"
+                >
+                  <div className="h-9 w-9 rounded-xl bg-[#ffd84d] text-[#10182b] flex items-center justify-center shrink-0">
                     <Icon className="h-4 w-4" />
                   </div>
                   <div>
                     <div className="text-sm font-semibold">{item.title}</div>
-                    <p className="text-xs text-[var(--kos-muted)] mt-0.5 leading-relaxed">
+                    <p className="text-xs text-[#dbe4f8] mt-0.5 leading-relaxed">
                       {item.desc}
                     </p>
                   </div>
-                </Card>
+                </div>
               );
             })}
           </div>
@@ -164,7 +172,7 @@ export function LoginPage() {
 
         {/* Right Sign In Card */}
         <div className="lg:col-span-5 w-full max-w-md mx-auto">
-          <Card className="p-6 sm:p-7">
+          <Card className="p-6 sm:p-7 text-[var(--kos-text)]">
             <div className="mb-5">
               <h2 className="text-xl font-bold tracking-tight">Sign in to your workspace</h2>
               <p className="text-xs text-[var(--kos-muted)] mt-1">
@@ -173,7 +181,7 @@ export function LoginPage() {
             </div>
 
             {serverError && (
-              <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-[#ff5722]/40 bg-[#ff5722]/10 px-3.5 py-2.5 text-sm text-[#ff5722]">
+              <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-sm text-rose-700 dark:text-rose-300">
                 <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
                 <span>{serverError}</span>
               </div>
@@ -189,7 +197,7 @@ export function LoginPage() {
                   {...register('email')}
                 />
                 {errors.email && (
-                  <p className="text-xs text-[#ff5722] mt-1">{errors.email.message}</p>
+                  <p className="text-xs text-rose-600 dark:text-rose-400 mt-1">{errors.email.message}</p>
                 )}
               </div>
 
@@ -198,7 +206,7 @@ export function LoginPage() {
                   <label className="block text-xs font-medium">Password</label>
                   <Link
                     to="/forgot-password"
-                    className="text-xs text-brand-700 dark:text-[#d9ff43] hover:underline"
+                    className="text-xs text-[#315fe8] dark:text-[#ffd84d] hover:underline"
                   >
                     Forgot password?
                   </Link>
@@ -210,7 +218,7 @@ export function LoginPage() {
                   {...register('password')}
                 />
                 {errors.password && (
-                  <p className="text-xs text-[#ff5722] mt-1">{errors.password.message}</p>
+                  <p className="text-xs text-rose-600 dark:text-rose-400 mt-1">{errors.password.message}</p>
                 )}
               </div>
 
@@ -224,7 +232,7 @@ export function LoginPage() {
               Don&apos;t have an account?{' '}
               <Link
                 to="/register"
-                className="font-semibold text-brand-700 dark:text-[#d9ff43] hover:underline"
+                className="font-semibold text-[#315fe8] dark:text-[#ffd84d] hover:underline"
               >
                 Create an account
               </Link>

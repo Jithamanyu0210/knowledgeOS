@@ -3,45 +3,222 @@
 @tailwind utilities;
 
 :root {
-  --kos-bg: #f6f6f0;
+  --kos-bg: #f7f8fc;
   --kos-sidebar: #ffffff;
-  --kos-header: rgba(255, 255, 255, 0.92);
+  --kos-header: rgba(247, 248, 252, 0.9);
   --kos-surface: #ffffff;
-  --kos-border: #e2e2da;
-  --kos-text: #0a0a0a;
-  --kos-muted: #525252;
-  --kos-accent: #d9ff43;
-  --kos-signal: #ff5722;
+  --kos-surface-muted: #eef1f8;
+  --kos-border: #dce2f0;
+  --kos-text: #10182b;
+  --kos-muted: #4f5d7a;
+  --kos-blue: #315fe8;
+  --kos-deep-blue: #172b59;
+  --kos-navy: #10182b;
+  --kos-yellow: #ffd84d;
+  --kos-soft-yellow: #fff2b8;
+  --kos-accent: #315fe8;
+  --kos-accent-hover: #254cd1;
+  --kos-accent-ink: #ffffff;
+  --kos-signal: #e11d48;
 }
 
 .dark {
-  --kos-bg: #050505;
-  --kos-sidebar: #0b0b0c;
-  --kos-header: rgba(5, 5, 5, 0.9);
-  --kos-surface: #121214;
-  --kos-border: #26262a;
-  --kos-text: #fafafa;
-  --kos-muted: #a1a1aa;
-  --kos-accent: #d9ff43;
-  --kos-signal: #ff5722;
+  --kos-bg: #101114;
+  --kos-sidebar: #0c111e;
+  --kos-header: rgba(12, 17, 30, 0.9);
+  --kos-surface: #1a1d24;
+  --kos-surface-muted: #222838;
+  --kos-border: #2b3448;
+  --kos-text: #f5f7fc;
+  --kos-muted: #9ba7c0;
+  --kos-blue: #4f7cff;
+  --kos-deep-blue: #172b59;
+  --kos-navy: #10182b;
+  --kos-yellow: #ffd84d;
+  --kos-soft-yellow: #fff2b8;
+  --kos-accent: #315fe8;
+  --kos-accent-hover: #4f7cff;
+  --kos-accent-ink: #ffffff;
+  --kos-signal: #fb7185;
 }
 
 @layer base {
   html {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif;
     scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Source Serif 4', Georgia, serif;
   }
 
   body {
     background-color: var(--kos-bg);
+    background-image:
+      radial-gradient(at 8% 0%, rgba(49, 95, 232, 0.06) 0px, transparent 42%),
+      radial-gradient(at 92% 4%, rgba(255, 216, 77, 0.08) 0px, transparent 36%);
+    background-attachment: fixed;
     color: var(--kos-text);
     transition: background-color 180ms ease, color 180ms ease;
     -webkit-font-smoothing: antialiased;
   }
 
+  .dark body {
+    background-image:
+      radial-gradient(at 8% 0%, rgba(49, 95, 232, 0.16) 0px, transparent 45%),
+      radial-gradient(at 92% 2%, rgba(255, 216, 77, 0.07) 0px, transparent 38%);
+  }
+
+  /* Signature Daybreak YELLOW Checkboxes across the entire app */
+  input[type='checkbox'] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 1.05rem;
+    height: 1.05rem;
+    border-radius: 0.35rem;
+    border: 1.5px solid #315fe8;
+    background-color: transparent;
+    display: inline-grid;
+    place-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+  }
+
+  input[type='checkbox']:hover:not(:disabled) {
+    background-color: #fff2b8;
+    border-color: #172b59;
+  }
+
+  .dark input[type='checkbox']:hover:not(:disabled) {
+    background-color: rgba(255, 216, 77, 0.18);
+    border-color: #ffd84d;
+  }
+
+  input[type='checkbox']:checked {
+    background-color: #ffd84d;
+    border-color: #10182b;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2310182b' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5L6.5 11.5L12.5 4.5'/%3E%3C/svg%3E");
+    background-size: 0.78rem 0.78rem;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+
+  input[type='checkbox']:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(49, 95, 232, 0.28), 0 0 0 1px #ffd84d;
+  }
+
+  input[type='checkbox']:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  input[type='radio'] {
+    accent-color: #315fe8;
+    cursor: pointer;
+  }
+
+  select,
+  textarea {
+    color: var(--kos-text);
+    background-color: var(--kos-surface);
+    border-color: var(--kos-border);
+    border-radius: 0.75rem;
+    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  }
+
+  /* Fix bright white browser autofill background in Dark & Light modes */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:active,
+  textarea:-webkit-autofill,
+  select:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 1000px var(--kos-surface) inset !important;
+    box-shadow: 0 0 0 1000px var(--kos-surface) inset !important;
+    -webkit-text-fill-color: var(--kos-text) !important;
+    caret-color: var(--kos-text) !important;
+    border-color: var(--kos-border) !important;
+    transition: background-color 9999s ease-in-out 0s;
+  }
+
+  /* Upgrade compact legacy h-9 / rounded-lg selects across all subsections to Daybreak proportions */
+  select.h-9 {
+    height: 2.5rem;
+    padding-left: 0.875rem;
+    padding-right: 0.875rem;
+    font-weight: 500;
+  }
+
+  select:hover:not(:disabled),
+  textarea:hover:not(:disabled) {
+    border-color: rgba(49, 95, 232, 0.55);
+  }
+
+  select:focus,
+  textarea:focus {
+    outline: none;
+    border-color: #315fe8;
+    box-shadow: 0 0 0 3px rgba(49, 95, 232, 0.2);
+  }
+
+  table thead th {
+    background-color: #eef3ff;
+    color: #172b59;
+    font-family: 'Spline Sans Mono', monospace;
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .dark table thead th {
+    background-color: rgba(23, 43, 89, 0.65);
+    color: #dbe4f8;
+  }
+
+  table tbody tr:hover {
+    background-color: rgba(238, 243, 255, 0.55);
+  }
+
+  .dark table tbody tr:hover {
+    background-color: rgba(23, 43, 89, 0.3);
+  }
+
+  /* Reusable My Knowledge-style subsection surfaces */
+  .kos-studio {
+    background-color: rgba(238, 243, 255, 0.45);
+    border: 1.5px dashed rgba(49, 95, 232, 0.32);
+    border-radius: 1rem;
+  }
+
+  .dark .kos-studio {
+    background-color: rgba(23, 43, 89, 0.22);
+    border-color: rgba(79, 124, 255, 0.35);
+  }
+
+  .kos-label {
+    display: block;
+    font-family: 'Spline Sans Mono', monospace;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #172b59;
+    margin-bottom: 0.375rem;
+  }
+
+  .dark .kos-label {
+    color: #cbd5e1;
+  }
+
+  .kos-accent-card {
+    border-top: 3px solid #315fe8 !important;
+  }
+
   * {
     scrollbar-width: thin;
-    scrollbar-color: rgba(161, 161, 170, 0.35) transparent;
+    scrollbar-color: rgba(49, 95, 232, 0.32) transparent;
   }
 
   *::-webkit-scrollbar {
@@ -50,39 +227,89 @@
   }
 
   *::-webkit-scrollbar-thumb {
-    background-color: rgba(161, 161, 170, 0.35);
+    background-color: rgba(49, 95, 232, 0.32);
     border-radius: 9999px;
   }
 
   *::-webkit-scrollbar-thumb:hover {
-    background-color: rgba(217, 255, 67, 0.6);
+    background-color: rgba(255, 216, 77, 0.85);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
+/* Signature Whole-Word Yellow Highlight Box (Daybreak style — zero line overlap) */
+.kos-highlight {
+  display: inline-block;
+  background-color: #ffd84d;
+  color: #10182b;
+  padding: 0.02em 0.28em 0.06em;
+  margin-top: 0.08em;
+  line-height: 1.14;
+  border-radius: 0.24em;
+  vertical-align: baseline;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.kos-highlight-soft {
+  display: inline-block;
+  background-color: #fff2b8;
+  color: #10182b;
+  padding: 0.02em 0.24em 0.05em;
+  line-height: 1.14;
+  border-radius: 0.22em;
+  vertical-align: baseline;
+}
+
+.dark .kos-highlight-soft {
+  background-color: rgba(255, 216, 77, 0.22);
+  color: #ffd84d;
+}
+
+/* Daybreak editorial eyebrow pill */
+.kos-eyebrow {
+  @apply inline-flex items-center gap-2 rounded-full border border-[#315fe8]/25 bg-[#eef3ff] dark:bg-[#172b59]/60 dark:border-[#4f7cff]/35 px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[#172b59] dark:text-[#fff2b8];
+}
+
+.kos-sunrise-line {
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #315fe8 30%, #ffd84d 70%, transparent);
+}
+
 .prose-knowledge pre {
-  @apply bg-neutral-950 text-neutral-100 rounded-xl p-4 overflow-x-auto text-xs font-mono my-2.5 border border-neutral-800;
+  @apply bg-[#10182b] text-[#f5f7fc] rounded-2xl p-4 overflow-x-auto text-xs font-mono my-3 border border-[#2b3448];
 }
 
 .prose-knowledge code {
-  @apply font-mono text-xs bg-neutral-200/70 dark:bg-neutral-800 px-1.5 py-0.5 rounded-md;
+  @apply font-mono text-xs bg-[#eef3ff] dark:bg-[#222838] text-[#172b59] dark:text-[#fff2b8] px-1.5 py-0.5 rounded-md;
 }
 
 .prose-knowledge pre code {
-  @apply bg-transparent p-0;
+  @apply bg-transparent p-0 text-inherit;
 }
 
 .prose-knowledge ul {
-  @apply list-disc pl-5 space-y-1 my-2;
+  @apply list-disc pl-5 space-y-1.5 my-2.5;
 }
 
 .prose-knowledge ol {
-  @apply list-decimal pl-5 space-y-1 my-2;
+  @apply list-decimal pl-5 space-y-1.5 my-2.5;
 }
 
 .prose-knowledge h1,
 .prose-knowledge h2,
-.prose-knowledge h3 {
-  @apply font-bold tracking-tight text-neutral-950 dark:text-white mt-3.5 mb-1.5;
+.prose-knowledge h3,
+.prose-knowledge h4 {
+  font-family: 'Source Serif 4', Georgia, serif;
+  @apply font-bold tracking-tight text-[#10182b] dark:text-[#f5f7fc] mt-4 mb-2;
 }
 
 .prose-knowledge p {
@@ -90,17 +317,17 @@
 }
 
 .prose-knowledge table {
-  @apply w-full border-collapse text-xs my-3 rounded-xl overflow-hidden;
+  @apply w-full border-collapse text-xs my-3.5 rounded-xl overflow-hidden;
 }
 
 .prose-knowledge th {
-  @apply bg-neutral-100 dark:bg-neutral-800 font-semibold text-left px-3 py-2 border border-neutral-200 dark:border-neutral-700;
+  @apply bg-[#eef3ff] dark:bg-[#172b59]/70 text-[#10182b] dark:text-[#f5f7fc] font-semibold text-left px-3.5 py-2.5 border border-[var(--kos-border)];
 }
 
 .prose-knowledge td {
-  @apply px-3 py-2 border border-neutral-200 dark:border-neutral-700;
+  @apply px-3.5 py-2 border border-[var(--kos-border)];
 }
 
 .prose-knowledge blockquote {
-  @apply border-l-4 border-[#d9ff43] bg-[#d9ff43]/15 dark:bg-[#d9ff43]/10 px-3.5 py-2 rounded-r-xl my-2 text-xs italic;
+  @apply border-l-4 border-[#ffd84d] bg-[#fff2b8]/45 dark:bg-[#ffd84d]/10 px-4 py-2.5 rounded-r-xl my-2.5 text-xs italic;
 }

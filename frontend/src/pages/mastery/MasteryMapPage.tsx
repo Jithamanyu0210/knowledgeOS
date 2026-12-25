@@ -38,11 +38,19 @@ export function MasteryMapPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Mastery Map" />
+      <PageHeader
+        title="Mastery Map"
+        description="Visual overview of every extracted topic, your real assessment accuracy, and recommended next step."
+        stats={[
+          { label: 'Topics', value: topics.length, highlight: true },
+          { label: 'Strong', value: topics.filter((t) => t.status === 'strong').length },
+          { label: 'Needs Work', value: topics.filter((t) => t.status === 'needs_improvement').length },
+        ]}
+      />
 
-      <div className="flex flex-wrap gap-3 text-xs">
+      <div className="flex flex-wrap gap-2.5 text-xs">
         {Object.entries(STATUS_META).map(([k, v]) => (
-          <Badge key={k} variant={v.badge}>
+          <Badge key={k} variant={v.badge} className="px-3 py-1">
             {v.label} ({topics.filter((t) => t.status === k).length})
           </Badge>
         ))}

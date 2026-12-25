@@ -159,7 +159,7 @@ export function RevisionPage() {
     <Card key={task.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div className="min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-sm font-medium">{task.title}</span>
+          <span className="font-display text-[15px] font-bold">{task.title}</span>
           <Badge variant="brand">{task.topic}</Badge>
           <Badge
             variant={
@@ -235,11 +235,17 @@ export function RevisionPage() {
       <PageHeader
         title="Smart Revision"
         description="Combine manual tasks, AI-generated study plans, and SM-2 spaced repetition."
+        stats={[
+          { label: 'Due Today', value: buckets?.today.length ?? 0, highlight: true },
+          { label: 'Overdue', value: buckets?.overdue.length ?? 0 },
+          { label: 'Done', value: buckets?.completed.length ?? 0 },
+        ]}
         actions={
           <>
             <Button
               variant="outline"
               size="sm"
+              className="bg-white/10 border-white/25 text-white hover:bg-white/20 hover:border-[#ffd84d]/70"
               onClick={() => {
                 setAiDays(1);
                 setAiGoal((g) => g || 'Create a focused daily revision plan for today');
@@ -252,6 +258,7 @@ export function RevisionPage() {
             <Button
               variant="outline"
               size="sm"
+              className="bg-white/10 border-white/25 text-white hover:bg-white/20 hover:border-[#ffd84d]/70"
               onClick={() => {
                 setAiDays(7);
                 setAiGoal((g) => g || 'Create a 7-day weekly revision plan');
@@ -262,6 +269,7 @@ export function RevisionPage() {
               Weekly Plan
             </Button>
             <Button
+              variant="highlight"
               size="sm"
               onClick={() => {
                 resetForm();
@@ -304,20 +312,28 @@ export function RevisionPage() {
       ) : (
         <div className="space-y-6">
           {buckets.overdue.length > 0 && (
-            <section className="space-y-2.5">
-              <h2 className="text-sm font-semibold text-rose-600 dark:text-rose-400">
-                Overdue ({buckets.overdue.length})
-              </h2>
+            <section className="space-y-3">
+              <div className="flex items-center gap-2.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-rose-500 ring-4 ring-rose-500/20" />
+                <h2 className="font-display text-base font-bold text-rose-600 dark:text-rose-400">
+                  Overdue ({buckets.overdue.length})
+                </h2>
+              </div>
               <div className="space-y-2.5">
                 {buckets.overdue.map((t) => renderTaskCard(t, true))}
               </div>
             </section>
           )}
 
-          <section className="space-y-2.5">
-            <h2 className="text-sm font-semibold">Today&apos;s Revision ({buckets.today.length})</h2>
+          <section className="space-y-3">
+            <div className="flex items-center gap-2.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-[#315fe8] ring-4 ring-[#ffd84d]/40" />
+              <h2 className="font-display text-base font-bold">
+                Today&apos;s Revision ({buckets.today.length})
+              </h2>
+            </div>
             {buckets.today.length === 0 ? (
-              <p className="text-xs text-slate-500">All caught up for today!</p>
+              <p className="text-xs text-[var(--kos-muted)]">All caught up for today!</p>
             ) : (
               <div className="space-y-2.5">
                 {buckets.today.map((t) => renderTaskCard(t, true))}
@@ -325,10 +341,15 @@ export function RevisionPage() {
             )}
           </section>
 
-          <section className="space-y-2.5">
-            <h2 className="text-sm font-semibold">Upcoming ({buckets.upcoming.length})</h2>
+          <section className="space-y-3">
+            <div className="flex items-center gap-2.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-[#ffd84d]" />
+              <h2 className="font-display text-base font-bold">
+                Upcoming ({buckets.upcoming.length})
+              </h2>
+            </div>
             {buckets.upcoming.length === 0 ? (
-              <p className="text-xs text-slate-500">No upcoming tasks scheduled yet.</p>
+              <p className="text-xs text-[var(--kos-muted)]">No upcoming tasks scheduled yet.</p>
             ) : (
               <div className="space-y-2.5">
                 {buckets.upcoming.map((t) => renderTaskCard(t, true))}
@@ -337,10 +358,13 @@ export function RevisionPage() {
           </section>
 
           {buckets.completed.length > 0 && (
-            <section className="space-y-2.5">
-              <h2 className="text-sm font-semibold text-slate-500">
-                Review History ({buckets.completed.length})
-              </h2>
+            <section className="space-y-3">
+              <div className="flex items-center gap-2.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                <h2 className="font-display text-base font-bold text-[var(--kos-muted)]">
+                  Review History ({buckets.completed.length})
+                </h2>
+              </div>
               <div className="space-y-2.5">
                 {buckets.completed.slice(0, 10).map((t) => renderTaskCard(t, false))}
               </div>

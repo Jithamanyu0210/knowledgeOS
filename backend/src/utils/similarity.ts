@@ -8,6 +8,7 @@ const STOPWORDS = new Set([
   'your', 'do', 'does', 'did', 'has', 'have', 'had', 'can', 'could',
   'will', 'would', 'should', 'may', 'might', 'must', 'about', 'following',
   'true', 'false', 'used', 'using', 'called', 'known', 'main', 'primary',
+  'statement', 'option', 'best', 'describes', 'correctly', 'javascript',
 ]);
 
 export function normalizeText(text: string): string {
@@ -27,6 +28,14 @@ export function extractSignificantTokens(text: string): Set<string> {
   return new Set(tokens);
 }
 
+function extractBigrams(tokens: string[]): Set<string> {
+  const set = new Set<string>();
+  for (let i = 0; i < tokens.length - 1; i++) {
+    set.add(`${tokens[i]} ${tokens[i + 1]}`);
+  }
+  return set;
+}
+
 export function jaccardSimilarity(a: string, b: string): number {
   const normA = normalizeText(a);
   const normB = normalizeText(b);
@@ -42,13 +51,29 @@ export function jaccardSimilarity(a: string, b: string): number {
     if (setB.has(token)) intersection += 1;
   }
   const union = setA.size + setB.size - intersection;
-  return union === 0 ? 0 : intersection / union;
+  const tokenJaccard = union === 0 ? 0 : intersection / union;
+
+  // Overlap coefficient catches shorter paraphrases of longer questions
+  const minSize = Math.min(setA.size, setB.size);
+  const overlapCoeff = minSize >= 3 ? intersection / minSize : 0;
+
+  // Bigram similarity catches reordered phrasing with identical key phrases
+  const arrA = Array.from(setA);
+  const arrB = Array.from(setB);
+  const bgA = extractBigrams(arrA);
+  const bgB = extractBigrams(arrB);
+  let bgInter = 0;
+  for (const bg of bgA) if (bgB.has(bg)) bgInter += 1;
+  const bgUnion = bgA.size + bgB.size - bgInter;
+  const bgScore = bgUnion === 0 ? 0 : bgInter / bgUnion;
+
+  return Math.max(tokenJaccard, overlapCoeff * 0.85, bgScore);
 }
 
 export function isDuplicateText(
   candidate: string,
   existingList: string[],
-  threshold = 0.62
+  threshold = 0.52
 ): boolean {
   const normCandidate = normalizeText(candidate);
   if (!normCandidate) return true;

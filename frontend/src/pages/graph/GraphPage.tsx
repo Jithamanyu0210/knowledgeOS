@@ -190,6 +190,10 @@ export function GraphPage() {
       <PageHeader
         title="Knowledge Graph"
         description="Explore concepts and semantic relationships extracted by Gemini from your documents."
+        stats={[
+          { label: 'Concepts', value: data?.nodes.length ?? 0, highlight: true },
+          { label: 'Links', value: data?.edges.length ?? 0 },
+        ]}
       />
 
       {/* Controls */}

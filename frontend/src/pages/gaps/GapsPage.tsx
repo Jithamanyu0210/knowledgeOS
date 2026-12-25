@@ -38,15 +38,19 @@ export function GapsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Knowledge Gap Detector"
-        description="Real diagnostic insights derived strictly from your quiz attempts, flashcard difficulty ratings, and revision history."
+        title="Gap Detector"
+        description="Diagnostic insights derived strictly from your quiz attempts, flashcard difficulty ratings, and revision history."
+        stats={[
+          { label: 'Topics', value: data?.topicMastery.length ?? 0, highlight: true },
+          { label: 'Weak', value: gaps?.weakTopics.length ?? 0 },
+        ]}
       />
 
       {!hasPerformanceData ? (
         <EmptyState
           icon={<AlertTriangle className="h-6 w-6" />}
           title="No performance data yet"
-          description="Take quizzes or review flashcards so KnowledgeOS can detect weak topics and strong areas from real results."
+          description="Take quizzes or review flashcards so MindMap can detect weak topics and strong areas from real results."
           action={
             <div className="flex gap-2">
               <Link to="/quizzes">
@@ -99,30 +103,32 @@ export function GapsPage() {
 
           {/* Weak Topics */}
           <Card className="p-5">
-            <div className="flex items-center gap-2 mb-4">
-              <TrendingDown className="h-4 w-4 text-rose-500" />
-              <h2 className="text-sm font-semibold">Weak &amp; Developing Topics</h2>
+            <div className="flex items-center gap-2.5 mb-4">
+              <div className="h-8 w-8 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+                <TrendingDown className="h-4 w-4" />
+              </div>
+              <h2 className="font-display text-base font-bold">Weak &amp; Developing Topics</h2>
             </div>
             {gaps?.weakTopics.length === 0 ? (
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[var(--kos-muted)]">
                 No weak topics detected right now. Keep testing yourself!
               </p>
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 {gaps?.weakTopics.map((t) => (
                   <div
                     key={t.topic}
-                    className="p-3 rounded-xl border border-slate-200 dark:border-slate-800"
+                    className="p-3.5 rounded-xl border border-[var(--kos-border)] bg-[var(--kos-surface-muted)]/40 hover:border-[#315fe8] transition-colors"
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm font-medium">{t.topic}</span>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-semibold">{t.topic}</span>
                       <Badge variant={t.status === 'weak' ? 'danger' : 'warning'}>
                         {t.masteryScore}% mastery
                       </Badge>
                     </div>
-                    <div className="text-xs text-slate-500 mt-1">
-                      {t.incorrectCount} incorrect quiz answers &middot; {t.difficultFlashcards}{' '}
-                      difficult flashcards
+                    <div className="font-mono text-[11px] text-[var(--kos-muted)] mt-1">
+                      {t.incorrectCount} incorrect quiz {t.incorrectCount === 1 ? 'answer' : 'answers'} &middot;{' '}
+                      {t.difficultFlashcards} difficult {t.difficultFlashcards === 1 ? 'flashcard' : 'flashcards'}
                     </div>
                   </div>
                 ))}
@@ -132,25 +138,27 @@ export function GapsPage() {
 
           {/* Strong Topics */}
           <Card className="p-5">
-            <div className="flex items-center gap-2 mb-4">
-              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-              <h2 className="text-sm font-semibold">Strong Topics</h2>
+            <div className="flex items-center gap-2.5 mb-4">
+              <div className="h-8 w-8 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                <CheckCircle2 className="h-4 w-4" />
+              </div>
+              <h2 className="font-display text-base font-bold">Strong Topics</h2>
             </div>
             {gaps?.strongTopics.length === 0 ? (
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[var(--kos-muted)]">
                 Score 75% or higher on topic assessments to unlock strong topic badges.
               </p>
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 {gaps?.strongTopics.map((t) => (
                   <div
                     key={t.topic}
-                    className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center justify-between"
+                    className="p-3.5 rounded-xl border border-[var(--kos-border)] bg-[var(--kos-surface-muted)]/40 hover:border-emerald-500/60 transition-colors flex items-center justify-between"
                   >
                     <div>
-                      <div className="text-sm font-medium">{t.topic}</div>
-                      <div className="text-xs text-slate-500">
-                        {t.questionsAnswered} questions answered
+                      <div className="text-sm font-semibold">{t.topic}</div>
+                      <div className="font-mono text-[11px] text-[var(--kos-muted)]">
+                        {t.questionsAnswered} {t.questionsAnswered === 1 ? 'question' : 'questions'} answered
                       </div>
                     </div>
                     <Badge variant="success">{t.masteryScore}%</Badge>
@@ -162,16 +170,18 @@ export function GapsPage() {
 
           {/* Frequently Incorrect Concepts */}
           <Card className="p-5">
-            <div className="flex items-center gap-2 mb-4">
-              <Compass className="h-4 w-4 text-brand-600" />
-              <h2 className="text-sm font-semibold">Recommended Focus Topics</h2>
+            <div className="flex items-center gap-2.5 mb-4">
+              <div className="h-8 w-8 rounded-xl bg-[#315fe8] text-white flex items-center justify-center ring-2 ring-[#ffd84d]/50">
+                <Compass className="h-4 w-4" />
+              </div>
+              <h2 className="font-display text-base font-bold">Recommended Focus Topics</h2>
             </div>
             {gaps?.recommendedTopics.length === 0 ? (
-              <p className="text-xs text-slate-500">No urgent recommendations right now.</p>
+              <p className="text-xs text-[var(--kos-muted)]">No urgent recommendations right now.</p>
             ) : (
               <div className="flex flex-wrap gap-2">
                 {gaps?.recommendedTopics.map((topic) => (
-                  <Badge key={topic} variant="brand" className="px-3 py-1 text-xs">
+                  <Badge key={topic} variant="yellow" className="px-3 py-1 text-xs">
                     {topic}
                   </Badge>
                 ))}
@@ -182,11 +192,13 @@ export function GapsPage() {
           {/* Areas Requiring Revision */}
           <Card className="p-5">
             <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2">
-                <CalendarClock className="h-4 w-4 text-amber-500" />
-                <h2 className="text-sm font-semibold">Areas Requiring Revision</h2>
+              <div className="flex items-center gap-2.5">
+                <div className="h-8 w-8 rounded-xl bg-[#10182b] text-[#ffd84d] flex items-center justify-center">
+                  <CalendarClock className="h-4 w-4" />
+                </div>
+                <h2 className="font-display text-base font-bold">Areas Requiring Revision</h2>
               </div>
-              <Link to="/revision" className="text-xs text-brand-600 hover:underline">
+              <Link to="/revision" className="text-xs font-semibold text-[#315fe8] dark:text-[#ffd84d] hover:underline">
                 Open Schedule
               </Link>
             </div>

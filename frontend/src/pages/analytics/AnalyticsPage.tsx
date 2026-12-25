@@ -52,15 +52,20 @@ export function AnalyticsPage() {
       <PageHeader
         title="Learning Analytics"
         description="Every metric and chart is calculated directly from your real stored documents, notes, quizzes, and reviews."
+        stats={[
+          { label: 'Docs', value: data.totals.documents, highlight: true },
+          { label: 'Quizzes', value: data.totals.quizAttempts },
+          { label: 'Avg Score', value: `${Math.round(data.totals.averageQuizScore)}%` },
+        ]}
         actions={
-          <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-700 p-0.5 bg-white dark:bg-slate-900">
+          <div className="inline-flex rounded-full border border-white/20 p-0.5 bg-white/10 backdrop-blur-sm">
             <button
               type="button"
               onClick={() => setRange('weekly')}
-              className={`px-3 py-1 text-xs font-medium rounded-md ${
+              className={`px-3.5 py-1.5 text-xs font-semibold rounded-full transition-colors ${
                 range === 'weekly'
-                  ? 'bg-brand-600 text-white'
-                  : 'text-slate-600 dark:text-slate-300'
+                  ? 'bg-[#ffd84d] text-[#10182b]'
+                  : 'text-white hover:bg-white/10'
               }`}
             >
               Last 7 Days
@@ -68,10 +73,10 @@ export function AnalyticsPage() {
             <button
               type="button"
               onClick={() => setRange('monthly')}
-              className={`px-3 py-1 text-xs font-medium rounded-md ${
+              className={`px-3.5 py-1.5 text-xs font-semibold rounded-full transition-colors ${
                 range === 'monthly'
-                  ? 'bg-brand-600 text-white'
-                  : 'text-slate-600 dark:text-slate-300'
+                  ? 'bg-[#ffd84d] text-[#10182b]'
+                  : 'text-white hover:bg-white/10'
               }`}
             >
               Last 30 Days
@@ -83,41 +88,53 @@ export function AnalyticsPage() {
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         {summaryItems.map((s) => (
           <Card key={s.label} className="p-4">
-            <div className="text-[11px] text-slate-500">{s.label}</div>
-            <div className="text-xl font-semibold mt-1">{s.value}</div>
+            <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--kos-muted)]">
+              {s.label}
+            </div>
+            <div className="font-display text-2xl font-bold tabular-nums mt-1 text-[var(--kos-text)]">
+              {s.value}
+            </div>
           </Card>
         ))}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card className="p-5">
-          <h2 className="text-sm font-semibold mb-1">
+          <h2 className="font-display text-base font-bold mb-1">
             {range === 'weekly' ? 'Weekly' : 'Monthly'} Learning &amp; Revision Activity
           </h2>
-          <p className="text-xs text-slate-500 mb-4">
+          <p className="text-xs text-[var(--kos-muted)] mb-4">
             Workspace events, flashcard reviews, and completed revisions
           </p>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={activitySeries}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" opacity={0.4} />
-                <XAxis dataKey="label" tick={{ fontSize: 11 }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                <Tooltip />
+                <CartesianGrid strokeDasharray="3 3" stroke="#64748b" opacity={0.22} />
+                <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#94a3b8' }} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#94a3b8' }} />
+                <Tooltip
+                  contentStyle={{
+                    borderRadius: '12px',
+                    border: '1px solid #2b3448',
+                    backgroundColor: '#10182b',
+                    color: '#f5f7fc',
+                    fontSize: '12px',
+                  }}
+                />
                 <Area
                   type="monotone"
                   dataKey="activities"
                   name="Total Events"
-                  stroke="#d9ff43"
-                  fill="#d9ff43"
+                  stroke="#315fe8"
+                  fill="#315fe8"
                   fillOpacity={0.22}
                 />
                 <Area
                   type="monotone"
                   dataKey="reviews"
                   name="Flashcard Reviews"
-                  stroke="#ff5722"
-                  fill="#ff5722"
+                  stroke="#dfb012"
+                  fill="#ffd84d"
                   fillOpacity={0.18}
                 />
               </AreaChart>
@@ -126,27 +143,35 @@ export function AnalyticsPage() {
         </Card>
 
         <Card className="p-5">
-          <h2 className="text-sm font-semibold mb-1">Quiz Scores Trend</h2>
-          <p className="text-xs text-slate-500 mb-4">Percentage score across recent quiz attempts</p>
+          <h2 className="font-display text-base font-bold mb-1">Quiz Scores Trend</h2>
+          <p className="text-xs text-[var(--kos-muted)] mb-4">Percentage score across recent quiz attempts</p>
           <div className="h-64">
             {data.quizScoreTrend.length === 0 ? (
-              <div className="h-full flex items-center justify-center text-xs text-slate-500">
+              <div className="h-full flex items-center justify-center text-xs text-[var(--kos-muted)]">
                 Complete at least one quiz to plot score progress.
               </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={data.quizScoreTrend}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" opacity={0.4} />
-                  <XAxis dataKey="date" tick={{ fontSize: 11 }} />
-                  <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
-                  <Tooltip />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#64748b" opacity={0.22} />
+                  <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#94a3b8' }} />
+                  <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#94a3b8' }} />
+                  <Tooltip
+                    contentStyle={{
+                      borderRadius: '12px',
+                      border: '1px solid #2b3448',
+                      backgroundColor: '#10182b',
+                      color: '#f5f7fc',
+                      fontSize: '12px',
+                    }}
+                  />
                   <Line
                     type="monotone"
                     dataKey="score"
                     name="Score (%)"
-                    stroke="#d9ff43"
+                    stroke="#315fe8"
                     strokeWidth={2.5}
-                    dot={{ r: 4, fill: '#ff5722' }}
+                    dot={{ r: 4, fill: '#ffd84d' }}
                   />
                 </LineChart>
               </ResponsiveContainer>
@@ -155,26 +180,34 @@ export function AnalyticsPage() {
         </Card>
 
         <Card className="p-5 lg:col-span-2">
-          <h2 className="text-sm font-semibold mb-1">Topic Mastery Breakdown</h2>
-          <p className="text-xs text-slate-500 mb-4">
+          <h2 className="font-display text-base font-bold mb-1">Topic Mastery Breakdown</h2>
+          <p className="text-xs text-[var(--kos-muted)] mb-4">
             Combined quiz accuracy and flashcard recall mastery per topic
           </p>
           <div className="h-64">
             {data.topicMastery.length === 0 ? (
-              <div className="h-full flex items-center justify-center text-xs text-slate-500">
+              <div className="h-full flex items-center justify-center text-xs text-[var(--kos-muted)]">
                 No topic mastery records yet.
               </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={data.topicMastery}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" opacity={0.4} />
-                  <XAxis dataKey="topic" tick={{ fontSize: 11 }} />
-                  <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
-                  <Tooltip />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#64748b" opacity={0.22} />
+                  <XAxis dataKey="topic" tick={{ fontSize: 11, fill: '#94a3b8' }} />
+                  <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#94a3b8' }} />
+                  <Tooltip
+                    contentStyle={{
+                      borderRadius: '12px',
+                      border: '1px solid #2b3448',
+                      backgroundColor: '#10182b',
+                      color: '#f5f7fc',
+                      fontSize: '12px',
+                    }}
+                  />
                   <Bar
                     dataKey="masteryScore"
                     name="Mastery (%)"
-                    fill="#d9ff43"
+                    fill="#315fe8"
                     radius={[6, 6, 0, 0]}
                   />
                 </BarChart>
@@ -187,9 +220,11 @@ export function AnalyticsPage() {
       {data.gamification && (
         <Card className="p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <Trophy className="h-4 w-4 text-brand-600" />
-              <h2 className="text-sm font-semibold">Achievements &amp; Streaks</h2>
+            <div className="flex items-center gap-2.5">
+              <div className="h-8 w-8 rounded-xl bg-[#10182b] text-[#ffd84d] flex items-center justify-center">
+                <Trophy className="h-4 w-4" />
+              </div>
+              <h2 className="font-display text-base font-bold">Achievements &amp; Streaks</h2>
             </div>
             <div className="flex items-center gap-4 text-xs">
               <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 font-medium">

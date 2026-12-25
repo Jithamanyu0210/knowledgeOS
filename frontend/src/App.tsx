@@ -1,4 +1,4 @@
-import { Loader2, Sparkles } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -7,6 +7,7 @@ import { ToastProvider } from './context/ToastContext';
 import { ProtectedRoute } from './components/common/ProtectedRoute';
 import { PublicAuthRoute } from './components/common/PublicAuthRoute';
 import { AppLayout } from './components/layout/AppLayout';
+import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/auth/LoginPage';
 import { RegisterPage } from './pages/auth/RegisterPage';
 import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage';
@@ -32,9 +33,11 @@ function HomeRedirect() {
   if (isLoading) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-950 gap-3">
-        <div className="h-10 w-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm">
-          <Sparkles className="h-5 w-5" />
-        </div>
+        <img
+          src="/mindmap-logo.png"
+          alt="MindMap logo"
+          className="h-11 w-11 rounded-2xl object-cover shadow-sm"
+        />
         <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
           <Loader2 className="h-4 w-4 animate-spin" />
           <span>Checking your session...</span>
@@ -42,7 +45,7 @@ function HomeRedirect() {
       </div>
     );
   }
-  return <Navigate to={isAuthenticated ? '/dashboard' : '/login'} replace />;
+  return isAuthenticated ? <Navigate to="/dashboard" replace /> : <LandingPage />;
 }
 
 const queryClient = new QueryClient({

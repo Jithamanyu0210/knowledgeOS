@@ -121,46 +121,68 @@ export function QuizzesPage() {
       <PageHeader
         title="AI Quizzes"
         description="Generate MCQ, True/False, and Fill-in-the-Blank assessments from your documents or notes."
+        stats={[
+          { label: 'Quizzes', value: quizData?.quizzes.length ?? 0, highlight: true },
+          { label: 'Docs', value: completedDocs.length },
+        ]}
       />
 
-      {/* Generator */}
-      <Card className="p-5 space-y-4">
-        <div className="flex items-center gap-2">
-          <Sparkles className="h-4 w-4 text-brand-600" />
-          <h2 className="text-sm font-semibold">Generate New Quiz</h2>
+      {/* Generator Studio */}
+      <div className="rounded-2xl p-6 kos-studio space-y-4">
+        <div className="flex items-center gap-3">
+          <div className="h-10 w-10 rounded-2xl bg-[#315fe8] text-white flex items-center justify-center shrink-0 shadow-sm ring-4 ring-[#ffd84d]/50">
+            <Sparkles className="h-4 w-4" />
+          </div>
+          <div>
+            <h2 className="font-display text-base font-bold text-[var(--kos-text)]">
+              Generate New Quiz
+            </h2>
+            <p className="text-xs text-[var(--kos-muted)]">
+              Build unique MCQs, True/False, and Fill-in-the-Blank questions
+            </p>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <Input
-            value={topic}
-            onChange={(e) => setTopic(e.target.value)}
-            placeholder="Optional topic focus..."
-          />
-          <select
-            value={difficulty}
-            onChange={(e) => setDifficulty(e.target.value as DifficultyLevel)}
-            className="h-9 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm"
-          >
-            <option value="easy">Difficulty: Easy</option>
-            <option value="medium">Difficulty: Medium</option>
-            <option value="hard">Difficulty: Hard</option>
-          </select>
-          <div className="flex items-center gap-2">
+          <div>
+            <label className="kos-label">Topic Focus</label>
             <Input
-              type="number"
-              min={1}
-              max={40}
-              value={questionCount}
-              onChange={(e) => {
-                const val = Number(e.target.value);
-                if (!Number.isNaN(val)) {
-                  setQuestionCount(Math.max(1, Math.min(40, val)));
-                }
-              }}
-              className="w-24"
-              aria-label="Custom question count"
+              value={topic}
+              onChange={(e) => setTopic(e.target.value)}
+              placeholder="Optional topic focus..."
             />
-            <span className="text-xs text-slate-500 whitespace-nowrap">questions (1–40)</span>
+          </div>
+          <div>
+            <label className="kos-label">Difficulty</label>
+            <select
+              value={difficulty}
+              onChange={(e) => setDifficulty(e.target.value as DifficultyLevel)}
+              className="w-full h-10 rounded-xl border border-[var(--kos-border)] bg-[var(--kos-surface)] px-3.5 text-sm font-medium"
+            >
+              <option value="easy">Easy</option>
+              <option value="medium">Medium</option>
+              <option value="hard">Hard</option>
+            </select>
+          </div>
+          <div>
+            <label className="kos-label">Questions (1–40)</label>
+            <div className="flex items-center gap-2">
+              <Input
+                type="number"
+                min={1}
+                max={40}
+                value={questionCount}
+                onChange={(e) => {
+                  const val = Number(e.target.value);
+                  if (!Number.isNaN(val)) {
+                    setQuestionCount(Math.max(1, Math.min(40, val)));
+                  }
+                }}
+                className="w-24"
+                aria-label="Custom question count"
+              />
+              <span className="text-xs text-[var(--kos-muted)] whitespace-nowrap">questions</span>
+            </div>
           </div>
         </div>
 
@@ -184,9 +206,9 @@ export function QuizzesPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
           <div>
-            <div className="font-medium text-slate-500 mb-1.5">Source Documents</div>
+            <div className="kos-label">Source Documents</div>
             {completedDocs.length === 0 ? (
-              <p className="text-slate-400">No indexed documents available.</p>
+              <p className="text-[var(--kos-muted)]">No indexed documents available.</p>
             ) : (
               <div className="flex flex-wrap gap-1.5">
                 {completedDocs.map((d) => (
@@ -194,10 +216,10 @@ export function QuizzesPage() {
                     key={d.id}
                     type="button"
                     onClick={() => toggleId(d.id, selectedDocIds, setSelectedDocIds)}
-                    className={`px-2.5 py-1 rounded-lg border ${
+                    className={`px-3 py-1.5 rounded-xl border font-medium transition-all ${
                       selectedDocIds.includes(d.id)
-                        ? 'border-brand-500 bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300'
-                        : 'border-slate-200 dark:border-slate-700'
+                        ? 'border-[#315fe8] bg-[#315fe8] text-white shadow-sm'
+                        : 'border-[var(--kos-border)] bg-[var(--kos-surface)] text-[var(--kos-text)] hover:border-[#315fe8]'
                     }`}
                   >
                     {d.title}
@@ -207,9 +229,9 @@ export function QuizzesPage() {
             )}
           </div>
           <div>
-            <div className="font-medium text-slate-500 mb-1.5">Source Notes</div>
+            <div className="kos-label">Source Notes</div>
             {notes.length === 0 ? (
-              <p className="text-slate-400">No notes available.</p>
+              <p className="text-[var(--kos-muted)]">No notes available.</p>
             ) : (
               <div className="flex flex-wrap gap-1.5">
                 {notes.map((n) => (
@@ -217,10 +239,10 @@ export function QuizzesPage() {
                     key={n.id}
                     type="button"
                     onClick={() => toggleId(n.id, selectedNoteIds, setSelectedNoteIds)}
-                    className={`px-2.5 py-1 rounded-lg border ${
+                    className={`px-3 py-1.5 rounded-xl border font-medium transition-all ${
                       selectedNoteIds.includes(n.id)
-                        ? 'border-brand-500 bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300'
-                        : 'border-slate-200 dark:border-slate-700'
+                        ? 'border-[#315fe8] bg-[#315fe8] text-white shadow-sm'
+                        : 'border-[var(--kos-border)] bg-[var(--kos-surface)] text-[var(--kos-text)] hover:border-[#315fe8]'
                     }`}
                   >
                     {n.title}
@@ -239,7 +261,7 @@ export function QuizzesPage() {
           <Sparkles className="h-4 w-4" />
           Generate Quiz with Gemini
         </Button>
-      </Card>
+      </div>
 
       {/* Active Quiz Player */}
       {activeQuiz && (
@@ -361,7 +383,7 @@ export function QuizzesPage() {
       {/* Saved Quizzes & Attempt History */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card className="p-5">
-          <h2 className="text-sm font-semibold mb-3">Saved Quizzes</h2>
+          <h2 className="font-display text-base font-bold mb-3.5">Saved Quizzes</h2>
           {isLoading ? (
             <Skeleton className="h-40" />
           ) : !quizData || quizData.quizzes.length === 0 ? (
@@ -375,11 +397,11 @@ export function QuizzesPage() {
               {quizData.quizzes.map((q) => (
                 <div
                   key={q.id}
-                  className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3"
+                  className="p-3.5 rounded-xl border border-[var(--kos-border)] bg-[var(--kos-surface-muted)]/35 hover:border-[#315fe8] flex items-center justify-between gap-3 transition-colors"
                 >
                   <div className="min-w-0">
-                    <div className="text-sm font-medium truncate">{q.title}</div>
-                    <div className="text-xs text-slate-500">
+                    <div className="text-sm font-bold truncate">{q.title}</div>
+                    <div className="font-mono text-[11px] text-[var(--kos-muted)] mt-0.5">
                       {q.questions.length} questions &middot; {q.difficulty} &middot;{' '}
                       {formatDate(q.createdAt)}
                     </div>
@@ -413,19 +435,19 @@ export function QuizzesPage() {
         </Card>
 
         <Card className="p-5">
-          <h2 className="text-sm font-semibold mb-3">Attempt History</h2>
+          <h2 className="font-display text-base font-bold mb-3.5">Attempt History</h2>
           {!quizData || quizData.attempts.length === 0 ? (
-            <p className="text-xs text-slate-500">No quiz attempts recorded yet.</p>
+            <p className="text-xs text-[var(--kos-muted)]">No quiz attempts recorded yet.</p>
           ) : (
             <div className="space-y-2.5">
               {quizData.attempts.map((a) => (
                 <div
                   key={a.id}
-                  className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2"
+                  className="p-3.5 rounded-xl border border-[var(--kos-border)] bg-[var(--kos-surface-muted)]/35 hover:border-[#315fe8] flex items-center justify-between gap-2 transition-colors"
                 >
                   <div className="min-w-0">
-                    <div className="text-sm font-medium truncate">{a.quizTitle}</div>
-                    <div className="text-xs text-slate-500">
+                    <div className="text-sm font-bold truncate">{a.quizTitle}</div>
+                    <div className="font-mono text-[11px] text-[var(--kos-muted)] mt-0.5">
                       {a.score}/{a.totalQuestions} correct &middot; {formatDate(a.completedAt)}
                     </div>
                   </div>

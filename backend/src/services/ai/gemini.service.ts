@@ -928,11 +928,13 @@ Respond strictly as JSON:
     questionCount: number;
     sourceText: string;
     excludeQuestions?: string[];
+    coveredTopics?: string[];
+    sectionOffset?: number;
   }): Promise<GeneratedQuizQuestion[]> {
     const targetCount = Math.max(1, Math.min(40, params.questionCount));
     const batchSize = 10;
-    const maxAttempts = Math.ceil(targetCount / batchSize) + 3;
-    const sourceSections = splitTextForSummarization(params.sourceText, 18_000);
+    const maxAttempts = Math.ceil(targetCount / batchSize) + 4;
+    const sourceSections = splitTextForSummarization(params.sourceText, 12_000);
 
     if (sourceSections.length === 0) {
       throw new AppError(
@@ -944,6 +946,8 @@ Respond strictly as JSON:
 
     const accepted: GeneratedQuizQuestion[] = [];
     const seenQuestions: string[] = [...(params.excludeQuestions ?? [])];
+    const startOffset = (params.sectionOffset ?? 0) % sourceSections.length;
+    const coveredTopicList = (params.coveredTopics ?? []).slice(-40);
 
     const quizSchema = {
       type: 'object',
@@ -969,22 +973,26 @@ Respond strictly as JSON:
 
     for (let attempt = 0; attempt < maxAttempts && accepted.length < targetCount; attempt++) {
       const remaining = targetCount - accepted.length;
-      const askCount = Math.min(batchSize, remaining + 2); // small buffer to absorb filtered duplicates
-      const sectionIndex = attempt % sourceSections.length;
+      const askCount = Math.min(batchSize, remaining + 3); // buffer to absorb filtered duplicates
+      const sectionIndex = (startOffset + attempt) % sourceSections.length;
       const sectionText = sourceSections[sectionIndex];
-      const avoidBlock = seenQuestions.slice(-50);
+      const avoidBlock = seenQuestions.slice(-100);
 
-      const prompt = `Generate ${askCount} UNIQUE, non-repetitive ${params.difficulty} difficulty quiz questions strictly grounded in the study material below.
-Use a varied mix of question types: "mcq" (4 options), "true_false" (options ["True", "False"]), and "fill_blank" (empty options array, short exact answer).
-Draw questions from diverse concepts, facts, examples, and details in this section.
-Do NOT repeat or merely rephrase any question listed in "QUESTIONS TO AVOID".
-
+      const prompt = `Generate ${askCount} GENUINELY UNIQUE, non-repetitive ${params.difficulty} difficulty quiz questions strictly grounded in the study material below.
+Distribute questions across DIFFERENT subtopics, concepts, and cognitive styles (conceptual, application, scenario, definition, comparison, reasoning).
+Use a varied mix of question types: "mcq" (4 distinct plausible options), "true_false" (options ["True", "False"]), and "fill_blank" (empty options array, short exact answer).
+Do NOT repeat, paraphrase, or ask about the exact same fact as any question listed in "QUESTIONS TO AVOID".
+${
+  coveredTopicList.length > 0
+    ? `PREFER UNSEEN SUBTOPICS (already tested previously: ${coveredTopicList.join(', ')}).\n`
+    : ''
+}
 TOPIC: ${params.topic}
 SECTION: ${sectionIndex + 1} of ${sourceSections.length}
 
 ${
   avoidBlock.length > 0
-    ? `QUESTIONS TO AVOID (do not repeat or paraphrase these):\n${avoidBlock
+    ? `QUESTIONS TO AVOID (never repeat or merely rephrase these):\n${avoidBlock
         .map((q, idx) => `${idx + 1}. ${q}`)
         .join('\n')}\n\n`
     : ''
@@ -1015,7 +1023,7 @@ Respond strictly as JSON:
       for (const candidate of candidates) {
         if (accepted.length >= targetCount) break;
         if (!candidate?.question?.trim() || !candidate?.correctAnswer?.trim()) continue;
-        if (isDuplicateText(candidate.question, seenQuestions, 0.62)) continue;
+        if (isDuplicateText(candidate.question, seenQuestions, 0.52)) continue;
 
         const normalizedType: QuestionType =
           candidate.type === 'true_false' || candidate.type === 'fill_blank'

@@ -285,6 +285,7 @@ export interface AnalyticsOverview {
     longestStreak: number;
     totalActiveDays: number;
     lastActivityDate: string | null;
+    activeToday?: boolean;
     totalXp: number;
     level: number;
     levelTitle?: string;

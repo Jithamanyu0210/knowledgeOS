@@ -132,13 +132,26 @@ export function RoadmapPage() {
     <div className="space-y-6">
       <PageHeader
         title="Study Roadmap"
+        description="Follow structured manual or AI-generated milestones toward your learning goals."
+        stats={[
+          { label: 'Roadmaps', value: roadmaps.length, highlight: true },
+          {
+            label: 'Active',
+            value: roadmaps.filter((r) => r.status === 'active').length,
+          },
+        ]}
         actions={
           <>
-            <Button size="sm" variant="outline" onClick={() => setManualOpen(true)}>
+            <Button
+              size="md"
+              variant="outline"
+              className="bg-white/10 border-white/25 text-white hover:bg-white/20"
+              onClick={() => setManualOpen(true)}
+            >
               <Plus className="h-4 w-4" />
               Manual Roadmap
             </Button>
-            <Button size="sm" onClick={() => setCreateOpen(true)}>
+            <Button size="md" variant="highlight" onClick={() => setCreateOpen(true)}>
               <Sparkles className="h-4 w-4" />
               AI Roadmap
             </Button>
@@ -168,30 +181,34 @@ export function RoadmapPage() {
             const pct = total > 0 ? Math.round(((completed + skipped) / total) * 100) : 0;
 
             return (
-              <Card key={rm.id} className="p-5 space-y-4">
+              <Card key={rm.id} className="p-6 space-y-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <h2 className="text-base font-semibold">{rm.title}</h2>
-                      <Badge variant={rm.source === 'manual' ? 'neutral' : 'brand'}>
-                        {rm.source === 'manual' ? 'Manual Roadmap' : 'AI-Generated Roadmap'}
-                      </Badge>
-                      <Badge
-                        variant={
-                          rm.status === 'completed'
-                            ? 'success'
-                            : rm.status === 'paused'
-                            ? 'warning'
-                            : 'brand'
-                        }
-                      >
-                        {rm.status}
-                      </Badge>
+                  <div className="flex items-start gap-3">
+                    <div className="h-10 w-10 rounded-xl bg-[#10182b] text-[#ffd84d] flex items-center justify-center shrink-0 ring-2 ring-[#315fe8]/30">
+                      <Compass className="h-5 w-5" />
                     </div>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      {rm.subject} · {rm.currentLevel} → {rm.targetLevel} · {rm.days} days (
-                      {rm.dailyHours}h/day) · Target {formatDate(rm.targetDate)}
-                    </p>
+                    <div>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h2 className="font-display text-lg font-bold">{rm.title}</h2>
+                        <Badge variant={rm.source === 'manual' ? 'neutral' : 'yellow'}>
+                          {rm.source === 'manual' ? 'Manual Roadmap' : 'AI-Generated'}
+                        </Badge>
+                        <Badge
+                          variant={
+                            rm.status === 'completed'
+                              ? 'success'
+                              : rm.status === 'paused'
+                              ? 'warning'
+                              : 'brand'
+                          }
+                        >
+                          {rm.status}
+                        </Badge>
+                      </div>
+                      <p className="font-mono text-[11px] text-[var(--kos-muted)] mt-1">
+                        {rm.subject} · {rm.currentLevel} → {rm.targetLevel} · {rm.days}d ({rm.dailyHours}h/day) · Target {formatDate(rm.targetDate)}
+                      </p>
+                    </div>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <Button
@@ -230,16 +247,16 @@ export function RoadmapPage() {
                 </div>
 
                 <div>
-                  <div className="flex justify-between text-xs text-slate-500 mb-1">
+                  <div className="flex justify-between font-mono text-[11px] text-[var(--kos-muted)] mb-1.5">
                     <span>
                       {completed} completed · {total - completed - skipped} pending · {skipped}{' '}
                       skipped
                     </span>
-                    <span className="font-medium text-brand-600">{pct}%</span>
+                    <span className="font-bold text-[#315fe8] dark:text-[#ffd84d]">{pct}%</span>
                   </div>
-                  <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  <div className="h-2.5 rounded-full bg-[#dce2f0] dark:bg-[#222838] overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-brand-600 transition-all"
+                      className="h-full rounded-full bg-gradient-to-r from-[#315fe8] to-[#ffd84d] transition-all"
                       style={{ width: `${pct}%` }}
                     />
                   </div>

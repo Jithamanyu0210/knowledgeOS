@@ -15,7 +15,7 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
         </div>
         <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
           <Loader2 className="h-4 w-4 animate-spin" />
-          <span>Verifying your KnowledgeOS session...</span>
+          <span>Verifying your MindMap session...</span>
         </div>
       </div>
     );

@@ -123,111 +123,109 @@ export function FocusPage() {
   const completedDocs = documents.filter((d) => d.status === 'Completed');
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
-      <PageHeader title="Focus Mode" />
+    <div className="space-y-6 max-w-5xl mx-auto">
+      <PageHeader
+        title="Focus Mode"
+        description="Distraction-free study timer linked to your topics, documents, and real focus history."
+        stats={[
+          { label: 'Focused', value: `${stats?.totalFocusedMinutes ?? 0}m`, highlight: true },
+          { label: 'Sessions', value: stats?.completedSessions ?? 0 },
+          { label: 'Today', value: `${stats?.todayMinutes ?? 0}m` },
+          { label: '7-Day', value: `${stats?.weeklyMinutes ?? 0}m` },
+        ]}
+      />
 
-      {/* Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <Card className="p-4">
-          <div className="text-[11px] text-slate-500">Total Focused</div>
-          <div className="text-xl font-semibold mt-0.5">{stats?.totalFocusedMinutes ?? 0}m</div>
-        </Card>
-        <Card className="p-4">
-          <div className="text-[11px] text-slate-500">Sessions</div>
-          <div className="text-xl font-semibold mt-0.5">{stats?.completedSessions ?? 0}</div>
-        </Card>
-        <Card className="p-4">
-          <div className="text-[11px] text-slate-500">Today</div>
-          <div className="text-xl font-semibold mt-0.5">{stats?.todayMinutes ?? 0}m</div>
-        </Card>
-        <Card className="p-4">
-          <div className="text-[11px] text-slate-500">7-Day Focus</div>
-          <div className="text-xl font-semibold mt-0.5">{stats?.weeklyMinutes ?? 0}m</div>
-        </Card>
-      </div>
-
-      {/* Timer Card */}
-      <Card className="p-8 text-center space-y-6">
+      {/* Timer Studio */}
+      <div className="rounded-3xl p-6 sm:p-10 kos-studio text-center space-y-7">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left max-w-2xl mx-auto">
-          <Input
-            value={topic}
-            onChange={(e) => setTopic(e.target.value)}
-            placeholder="Study topic..."
-            disabled={isRunning}
-          />
-          <select
-            value={documentId}
-            onChange={(e) => setDocumentId(e.target.value)}
-            disabled={isRunning}
-            className="h-9 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm"
-          >
-            <option value="">Linked document (optional)</option>
-            {completedDocs.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.title}
-              </option>
-            ))}
-          </select>
-          <div className="flex gap-1.5">
-            <Button
-              size="sm"
-              variant={mode === 'pomodoro' ? 'primary' : 'outline'}
-              className="flex-1"
-              onClick={() => handleModeChange('pomodoro', 25)}
-            >
-              25m
-            </Button>
-            <Button
-              size="sm"
-              variant={mode === 'custom' && plannedMinutes === 50 ? 'primary' : 'outline'}
-              className="flex-1"
-              onClick={() => handleModeChange('custom', 50)}
-            >
-              50m
-            </Button>
+          <div>
+            <label className="kos-label">Study Topic</label>
             <Input
-              type="number"
-              min={1}
-              max={180}
-              value={plannedMinutes}
+              value={topic}
+              onChange={(e) => setTopic(e.target.value)}
+              placeholder="Study topic..."
               disabled={isRunning}
-              onChange={(e) => {
-                const v = Math.max(1, Math.min(180, Number(e.target.value) || 1));
-                handleModeChange('custom', v);
-              }}
-              className="w-16 h-8 text-xs text-center"
             />
+          </div>
+          <div>
+            <label className="kos-label">Linked Document</label>
+            <select
+              value={documentId}
+              onChange={(e) => setDocumentId(e.target.value)}
+              disabled={isRunning}
+              className="w-full h-10 rounded-xl border border-[var(--kos-border)] bg-[var(--kos-surface)] px-3 text-sm"
+            >
+              <option value="">Optional...</option>
+              {completedDocs.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.title}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="kos-label">Duration (min)</label>
+            <div className="flex gap-1.5 items-center">
+              <Button
+                size="sm"
+                variant={mode === 'pomodoro' ? 'primary' : 'outline'}
+                className="flex-1"
+                onClick={() => handleModeChange('pomodoro', 25)}
+              >
+                25m
+              </Button>
+              <Button
+                size="sm"
+                variant={mode === 'custom' && plannedMinutes === 50 ? 'primary' : 'outline'}
+                className="flex-1"
+                onClick={() => handleModeChange('custom', 50)}
+              >
+                50m
+              </Button>
+              <Input
+                type="number"
+                min={1}
+                max={180}
+                value={plannedMinutes}
+                disabled={isRunning}
+                onChange={(e) => {
+                  const v = Math.max(1, Math.min(180, Number(e.target.value) || 1));
+                  handleModeChange('custom', v);
+                }}
+                className="w-16 h-9 text-xs text-center"
+              />
+            </div>
           </div>
         </div>
 
-        <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 text-xs uppercase tracking-wider text-brand-600 dark:text-brand-400 font-semibold">
-            <Timer className="h-4 w-4" />
+        <div className="space-y-4">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#10182b] text-[#ffd84d] font-mono text-[11px] uppercase tracking-wider font-semibold">
+            <Timer className="h-3.5 w-3.5" />
             <span>{topic || 'Focus Session'}</span>
           </div>
-          <div className="text-6xl sm:text-7xl font-bold font-mono tracking-tight">
+          <div className="text-6xl sm:text-8xl font-bold font-mono tracking-tight text-[var(--kos-text)] tabular-nums">
             {formatClock(remainingSeconds)}
           </div>
-          <div className="max-w-md mx-auto h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+          <div className="max-w-md mx-auto h-2.5 rounded-full bg-[#dce2f0] dark:bg-[#222838] overflow-hidden">
             <div
-              className="h-full rounded-full bg-brand-600 transition-all"
+              className="h-full rounded-full bg-gradient-to-r from-[#315fe8] to-[#ffd84d] transition-all"
               style={{ width: `${progressPct}%` }}
             />
           </div>
-          <div className="text-xs text-slate-500">
-            Focused time recorded: {formatClock(focusedSeconds)}
+          <div className="font-mono text-xs text-[var(--kos-muted)]">
+            Focused time recorded: <strong>{formatClock(focusedSeconds)}</strong>
           </div>
         </div>
 
         <div className="flex items-center justify-center gap-3 flex-wrap">
-          <Button size="lg" onClick={() => setIsRunning((r) => !r)}>
+          <Button size="lg" variant={isRunning ? 'secondary' : 'primary'} onClick={() => setIsRunning((r) => !r)}>
             {isRunning ? (
               <>
                 <Pause className="h-4 w-4" /> Pause
               </>
             ) : (
               <>
-                <Play className="h-4 w-4" /> {focusedSeconds > 0 ? 'Resume' : 'Start'}
+                <Play className="h-4 w-4" /> {focusedSeconds > 0 ? 'Resume' : 'Start Focus'}
               </>
             )}
           </Button>
@@ -244,7 +242,7 @@ export function FocusPage() {
           </Button>
           <Button
             size="lg"
-            variant="secondary"
+            variant="highlight"
             disabled={focusedSeconds < 1}
             onClick={() => {
               setIsRunning(false);
@@ -254,7 +252,7 @@ export function FocusPage() {
             <CheckCircle2 className="h-4 w-4" /> Complete Session
           </Button>
         </div>
-      </Card>
+      </div>
 
       {/* Recent Sessions */}
       {focusData && focusData.sessions.length > 0 && (

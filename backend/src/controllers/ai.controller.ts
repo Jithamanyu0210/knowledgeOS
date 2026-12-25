@@ -363,11 +363,12 @@ export async function generateQuiz(
       const topicMatch = q.topic.toLowerCase() === resolvedTopic.toLowerCase();
       return docOverlap || noteOverlap || topicMatch;
     });
-    const otherQuizzes = existingQuizzes.filter((q) => !matchingQuizzes.includes(q));
-    const excludeQuestions = [
-      ...matchingQuizzes.flatMap((q) => q.questions.map((item) => item.question)),
-      ...otherQuizzes.flatMap((q) => q.questions.map((item) => item.question)),
-    ].slice(0, 120);
+    const excludeQuestions = matchingQuizzes
+      .flatMap((q) => q.questions.map((item) => item.question))
+      .slice(-200);
+    const coveredTopics = Array.from(
+      new Set(matchingQuizzes.flatMap((q) => q.questions.map((item) => item.topic).filter(Boolean)))
+    );
 
     const generated = await geminiService.generateQuiz({
       userId,
@@ -376,6 +377,8 @@ export async function generateQuiz(
       questionCount,
       sourceText: source.combinedText,
       excludeQuestions,
+      coveredTopics,
+      sectionOffset: matchingQuizzes.length,
     });
 
     const questions: QuizQuestion[] = generated.map((q) => ({

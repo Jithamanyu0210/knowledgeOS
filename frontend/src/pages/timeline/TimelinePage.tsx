@@ -80,11 +80,18 @@ export function TimelinePage() {
   });
 
   return (
-    <div className="space-y-6 max-w-4xl">
-      <PageHeader title="Learning Journey" />
+    <div className="space-y-6 max-w-5xl mx-auto">
+      <PageHeader
+        title="Learning Journey"
+        description="Chronological record of every document, note, quiz, flashcard, and focus milestone."
+        stats={[
+          { label: 'Events', value: events.length, highlight: true },
+          { label: 'Range', value: range === 'all' ? 'All' : range === 'daily' ? 'Today' : range === 'weekly' ? '7d' : '30d' },
+        ]}
+      />
 
-      <Card className="p-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-700 p-0.5 bg-white dark:bg-slate-900 text-xs">
+      <div className="rounded-2xl p-4 kos-studio flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex rounded-full border border-[var(--kos-border)] p-1 bg-[var(--kos-surface)] text-xs">
           {(
             [
               { value: 'all', label: 'All Time' },
@@ -97,10 +104,10 @@ export function TimelinePage() {
               key={r.value}
               type="button"
               onClick={() => setRange(r.value)}
-              className={`px-3 py-1 rounded-md font-medium ${
+              className={`px-3.5 py-1.5 rounded-full font-semibold transition-colors ${
                 range === r.value
-                  ? 'bg-brand-600 text-white'
-                  : 'text-slate-600 dark:text-slate-300'
+                  ? 'bg-[#315fe8] text-white shadow-sm'
+                  : 'text-[var(--kos-muted)] hover:text-[var(--kos-text)]'
               }`}
             >
               {r.label}
@@ -111,7 +118,7 @@ export function TimelinePage() {
         <select
           value={typeFilter}
           onChange={(e) => setTypeFilter(e.target.value)}
-          className="h-9 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-xs"
+          className="h-10 rounded-xl border border-[var(--kos-border)] bg-[var(--kos-surface)] px-3.5 text-xs font-medium"
         >
           <option value="">All Categories</option>
           {Object.entries(EVENT_META).map(([k, v]) => (
@@ -120,7 +127,7 @@ export function TimelinePage() {
             </option>
           ))}
         </select>
-      </Card>
+      </div>
 
       {isLoading ? (
         <Skeleton className="h-64" />
@@ -131,25 +138,23 @@ export function TimelinePage() {
           description="Upload documents, complete quizzes, review flashcards, or start a focus session to record events."
         />
       ) : (
-        <div className="relative pl-6 border-l-2 border-slate-200 dark:border-slate-800 space-y-4">
+        <div className="relative pl-8 border-l-2 border-[#315fe8]/40 space-y-4">
           {events.map((evt) => {
             const meta = EVENT_META[evt.type] || EVENT_META.note_created;
             const Icon = meta.icon;
             return (
               <div key={evt.id} className="relative">
-                <span
-                  className={`absolute -left-[35px] top-3 h-6 w-6 rounded-full flex items-center justify-center ring-4 ring-slate-50 dark:ring-slate-950 ${meta.color}`}
-                >
-                  <Icon className="h-3 w-3" />
+                <span className="absolute -left-[45px] top-3.5 h-7 w-7 rounded-full flex items-center justify-center bg-[#10182b] text-[#ffd84d] ring-4 ring-[var(--kos-bg)] border border-[#315fe8]/40 shadow-sm">
+                  <Icon className="h-3.5 w-3.5" />
                 </span>
                 <Link to={meta.to}>
-                  <Card className="p-4 hover:border-brand-300 dark:hover:border-brand-700 transition-colors">
+                  <Card className="p-4 hover:-translate-y-0.5 hover:border-[#315fe8] hover:shadow-lift">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 min-w-0">
+                      <div className="flex items-center gap-2.5 min-w-0">
                         <Badge variant="brand">{meta.label}</Badge>
-                        <span className="text-sm font-medium truncate">{evt.title}</span>
+                        <span className="text-sm font-semibold truncate">{evt.title}</span>
                       </div>
-                      <span className="text-[11px] text-slate-400 shrink-0">
+                      <span className="font-mono text-[10px] px-2.5 py-0.5 rounded-full bg-[var(--kos-surface-muted)] border border-[var(--kos-border)] text-[var(--kos-muted)] shrink-0">
                         {formatRelativeTime(evt.createdAt)} · {formatDate(evt.createdAt)}
                       </span>
                     </div>

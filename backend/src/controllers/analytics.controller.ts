@@ -1,5 +1,6 @@
 import { NextFunction, Request, Response } from 'express';
 import { repositories } from '../repositories/index.js';
+import { calculateStreak } from '../services/streak.service.js';
 
 export async function getAnalyticsOverview(
   req: Request,
@@ -194,44 +195,22 @@ export async function getAnalyticsOverview(
         return pOrder[a.priority] - pOrder[b.priority] || a.masteryScore - b.masteryScore;
       });
 
-    // ─── Real Gamification (Streaks, XP, Levels, Milestone Badges) ───────────
-    const activeDateSet = new Set<string>();
-    const addDate = (iso?: string) => {
-      if (iso && iso.length >= 10) activeDateSet.add(iso.slice(0, 10));
-    };
-    for (const a of attempts) addDate(a.completedAt);
-    for (const r of flashcardReviews) addDate(r.reviewedAt);
-    for (const rev of completedRevisions) addDate(rev.completedAt);
-    for (const doc of documents) addDate(doc.createdAt);
-    for (const n of notes) addDate(n.createdAt);
+    // ─── Real Gamification (Strictly Qualifying Learning Activities — Never Login) ───
+    const qualifyingTimestamps: Array<string | undefined> = [
+      ...attempts.map((a) => a.completedAt),
+      ...flashcardReviews.map((r) => r.reviewedAt),
+      ...completedRevisions.map((rev) => rev.completedAt),
+      ...documents.map((doc) => doc.createdAt),
+      ...notes.map((n) => n.createdAt),
+    ];
 
-    const sortedDates = Array.from(activeDateSet).sort();
-    let longestStreak = 0;
-    let running = 0;
-    let prevDateMs: number | null = null;
-    for (const dateStr of sortedDates) {
-      const ms = new Date(`${dateStr}T00:00:00Z`).getTime();
-      if (prevDateMs !== null && ms - prevDateMs === 86_400_000) {
-        running += 1;
-      } else {
-        running = 1;
-      }
-      if (running > longestStreak) longestStreak = running;
-      prevDateMs = ms;
-    }
+    const timeZone =
+      typeof req.query.tz === 'string' && req.query.tz.trim()
+        ? req.query.tz.trim()
+        : undefined;
 
-    const todayStr = new Date().toISOString().slice(0, 10);
-    const yesterdayStr = new Date(nowMs - 86_400_000).toISOString().slice(0, 10);
-    let currentStreak = 0;
-    if (activeDateSet.has(todayStr) || activeDateSet.has(yesterdayStr)) {
-      let checkMs = activeDateSet.has(todayStr)
-        ? new Date(`${todayStr}T00:00:00Z`).getTime()
-        : new Date(`${yesterdayStr}T00:00:00Z`).getTime();
-      while (activeDateSet.has(new Date(checkMs).toISOString().slice(0, 10))) {
-        currentStreak += 1;
-        checkMs -= 86_400_000;
-      }
-    }
+    const streak = calculateStreak(qualifyingTimestamps, { timeZone });
+    const { currentStreak, longestStreak, sortedDates } = streak;
 
     const totalXp =
       attempts.length * 40 +
@@ -329,8 +308,9 @@ export async function getAnalyticsOverview(
         gamification: {
           currentStreak,
           longestStreak,
-          totalActiveDays: sortedDates.length,
-          lastActivityDate: sortedDates[sortedDates.length - 1] ?? null,
+          totalActiveDays: streak.totalActiveDays,
+          lastActivityDate: streak.lastActivityDate,
+          activeToday: streak.activeToday,
           totalXp,
           level,
           levelTitle: levelNames[Math.min(level - 1, levelNames.length - 1)],

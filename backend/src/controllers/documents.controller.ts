@@ -393,9 +393,13 @@ export async function downloadSummaryPdf(
     }
 
     const safeFileName = `${doc.title.replace(/[^a-z0-9-_]+/gi, '_').slice(0, 50)}_${mode}.pdf`;
+    const coverageCount = saved?.coverageReport?.length ?? 0;
+    const coveredCount =
+      saved?.coverageReport?.filter((c) => c.generated && c.includedInDownload).length ?? 0;
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `attachment; filename="${safeFileName}"`);
     res.setHeader('Content-Length', pdfBuffer.length);
+    res.setHeader('X-PDF-Coverage', `${coveredCount}/${coverageCount}`);
     res.status(200).send(pdfBuffer);
   } catch (err) {
     logger.error('Summary PDF export failed', {
